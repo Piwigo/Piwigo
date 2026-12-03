@@ -124,3 +124,62 @@
   line-height: 20px;
   white-space: nowrap;
 }
+
+.people-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+  padding: 0 10px;
+  list-style: none;
+}
+
+.people-list-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.people-list-face {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 4px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #999999;
+  background-color: #cccccc;
+  background-repeat: no-repeat;
+}
+
+.people-list-face-empty {
+  color: #555555;
+  font-weight: bold;
+  font-size: 36px;
+  line-height: 96px;
+}
+
+.people-list-person:hover,
+.people-list-person:focus-visible {
+  color: inherit;
+  text-decoration: none;
+}
+
+.people-list-person:hover .people-list-face,
+.people-list-person:focus-visible .people-list-face {
+  border-color: #FFA646;
+}
+
+.people-list-name {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.people-list-counter {
+  font-size: 90%;
+  opacity: 0.8;
+}

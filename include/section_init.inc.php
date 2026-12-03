@@ -391,7 +391,7 @@ SELECT id
     $page = array_merge(
       $page,
       array(
-        'title' => l10n('People').$conf['level_separator']
+        'title' => '<a href="'.get_root_url().'people.php" title="'.l10n('display available people').'">'.l10n('People').'</a>'.$conf['level_separator']
                     .'<a href="'.duplicate_index_url(array('start'=>0)).'">'.htmlspecialchars($page['person']['name']).'</a>',
         'items' => $items,
         )

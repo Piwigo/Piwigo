@@ -249,6 +249,17 @@ function initialize_menu()
         'COUNTER' => get_nb_available_tags(),
       );
 
+    // people link
+    if (can_see_people())
+    {
+      $block->data['people'] =
+        array(
+          'TITLE' => l10n('display available people'),
+          'NAME' => l10n('People'),
+          'URL' => get_root_url().'people.php',
+        );
+    }
+
     // search link
     $block->data['search'] =
       array(

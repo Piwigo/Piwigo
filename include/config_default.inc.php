@@ -793,6 +793,9 @@ $conf['tags_default_display_mode'] = 'cloud';
 // tag_letters_column_number: how many columns to display tags by letter
 $conf['tag_letters_column_number'] = 4;
 
+// people_per_page: number of people displayed per page in the gallery
+$conf['people_per_page'] = 60;
+
 // +-----------------------------------------------------------------------+
 // | Related albums                                                        |
 // +-----------------------------------------------------------------------+

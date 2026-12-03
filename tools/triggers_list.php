@@ -848,10 +848,24 @@ array(
   'infos' => 'New in 17',
 ),
 array(
-  'name' => 'loc_end_people',
+  'name' => 'loc_end_admin_people',
   'type' => 'trigger_notify',
   'vars' => array(),
   'files' => array('admin\people.php'),
+  'infos' => 'New in 17',
+),
+array(
+  'name' => 'loc_begin_people',
+  'type' => 'trigger_notify',
+  'vars' => array(),
+  'files' => array('people.php'),
+  'infos' => 'New in 17',
+),
+array(
+  'name' => 'loc_end_people',
+  'type' => 'trigger_notify',
+  'vars' => array(),
+  'files' => array('people.php'),
   'infos' => 'New in 17',
 ),
 array(

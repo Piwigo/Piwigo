@@ -550,3 +550,4 @@ $lang['No search in progress'] = 'Pas de recherche en cours';
 $lang['<b>%d</b> people found'] = '<b>%d</b> personnes trouvées';
 $lang['<b>%d</b> person found'] = '<b>%d</b> personne trouvée';
 $lang['An error has occured'] = 'Une erreur est survenue';
+$lang['display available people'] = 'Voir les personnes';
