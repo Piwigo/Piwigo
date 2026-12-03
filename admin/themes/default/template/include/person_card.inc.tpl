@@ -20,7 +20,11 @@ const str_people_x_photos = "{"%d photos"|translate|escape:javascript}";
           <i class="people-dropdown-photos">x photos</i>
         </div>
       {foreach from=$options item=option}
+        {if !empty($option.link)}
+        <a class="dropdown-option {$option.class}">{"{$option.text}"|translate}</a>
+        {else}
         <p class="dropdown-option {$option.class}">{"{$option.text}"|translate}</p>
+        {/if}
       {/foreach}
       {* Example dropdown option : 
         <a class="dropdown-option icon-eye view" href="index.php?/tags/307-2012">{"View in gallery"|translate}</a>

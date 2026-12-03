@@ -197,6 +197,7 @@
 
 {* PEOPLE TEMPLATE *}
 {assign var="options" value=[
+  'view' => [ 'class' => 'icon-eye view', 'text' => 'View in gallery', 'link' => true],
   'show' => [ 'class' => 'icon-lock show', 'text' => 'Make visible'],
   'hide' => [ 'class' => 'icon-lock hide', 'text' => 'Make invisible'],
   'edit' => [ 'class' => 'icon-pencil edit', 'text' => 'Edit'],

@@ -548,6 +548,12 @@ function load_people(is_init = false) {
             template.find('.dropdown-option.hide').hide();
           }
 
+          if (p.url) {
+            template.find('.dropdown-option.view').attr('href', p.url);
+          } else {
+            template.find('.dropdown-option.view').hide();
+          }
+
           // only shown in selection mode
           template.append('<span class="people-card-check icon-ok"></span>');
         });

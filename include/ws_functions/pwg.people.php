@@ -138,6 +138,14 @@ function ws_people_getAdminList($params, &$service)
 {
   $people = ws_get_people($params);
 
+  $can_see_people = can_see_people();
+  foreach ($people['people'] as $i => $person)
+  {
+    $people['people'][$i]['url'] = ($can_see_people && 'true' == $person['is_visible'] && $person['photos'] > 0)
+      ? make_index_url(array('person' => $person))
+      : null;
+  }
+
   $people['total_people'] = get_total_people();
 
   return $people;
