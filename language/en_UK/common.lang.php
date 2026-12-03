@@ -552,3 +552,5 @@ $lang['<b>%d</b> people found'] = '<b>%d</b> people found';
 $lang['<b>%d</b> person found'] = '<b>%d</b> person found';
 $lang['An error has occured'] = 'An error has occured';
 $lang['display available people'] = 'display available people';
+$lang['Name, A &rarr; Z'] = 'Name, A &rarr; Z';
+$lang['Number of photos, high &rarr; low'] = 'Number of photos, high &rarr; low';

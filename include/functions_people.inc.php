@@ -900,9 +900,10 @@ SELECT i.id
  *
  * @param int[] $person_ids restrict to these people
  * @param string $search restrict to the names containing this text
+ * @param bool $order_by_counter people with the most images first
  * @return array
  */
-function get_available_people(array $person_ids = array(), string $search = '')
+function get_available_people(array $person_ids = array(), string $search = '', bool $order_by_counter = false)
 {
   $query = '
 SELECT p.id, p.name, p.url_name, p.cover_image_person_id, COUNT(DISTINCT ip.image_id) AS counter
@@ -933,7 +934,7 @@ SELECT p.id, p.name, p.url_name, p.cover_image_person_id, COUNT(DISTINCT ip.imag
 
   $query.= '
   GROUP BY p.id
-  ORDER BY p.name
+  ORDER BY '.($order_by_counter ? 'counter DESC, ' : '').'p.name
 ;';
 
   return query2array($query);

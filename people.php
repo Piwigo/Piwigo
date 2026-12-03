@@ -34,7 +34,31 @@ $template->set_filenames(array('people' => 'people.tpl'));
 check_input_parameter('start', $_GET, false, PATTERN_ID);
 $start = $_GET['start'] ?? 0;
 
-$people = get_available_people();
+$sort = 'name';
+if (isset($_GET['sort']) && 'photos' == $_GET['sort'])
+{
+  $sort = 'photos';
+}
+
+$people_orders = array(
+  'name' => array(
+    'DISPLAY' => l10n('Name, A &rarr; Z'),
+    'URL' => get_root_url().'people.php',
+    ),
+  'photos' => array(
+    'DISPLAY' => l10n('Number of photos, high &rarr; low'),
+    'URL' => get_root_url().'people.php?sort=photos',
+    ),
+  );
+
+foreach ($people_orders as $order_id => $order)
+{
+  $people_orders[$order_id]['SELECTED'] = $sort == $order_id;
+}
+
+$template->assign('people_orders', $people_orders);
+
+$people = get_available_people(array(), '', 'photos' == $sort);
 $nb_people = count($people);
 $people = array_slice($people, $start, $conf['people_per_page']);
 
@@ -62,7 +86,7 @@ foreach ($people as $person)
 $template->assign(
   'navbar',
   create_navigation_bar(
-    get_root_url().'people.php',
+    $people_orders[$sort]['URL'],
     $nb_people,
     $start,
     $conf['people_per_page']

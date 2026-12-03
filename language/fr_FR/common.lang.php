@@ -551,3 +551,5 @@ $lang['<b>%d</b> people found'] = '<b>%d</b> personnes trouvées';
 $lang['<b>%d</b> person found'] = '<b>%d</b> personne trouvée';
 $lang['An error has occured'] = 'Une erreur est survenue';
 $lang['display available people'] = 'Voir les personnes';
+$lang['Name, A &rarr; Z'] = 'Nom, A &rarr; Z';
+$lang['Number of photos, high &rarr; low'] = 'Nombre de photos, élevé &rarr; faible';
