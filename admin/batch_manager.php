@@ -1141,7 +1141,8 @@ SELECT
 
 $row = pwg_db_fetch_assoc(pwg_query($query));
 
-if ($row)
+// MIN/MAX return NULL when no photo matches (empty gallery, no creation date)
+if ($row and !is_null($row['min_date']))
 {
   $date_posted['bounds']['min_date'] = substr($row['min_date'], 0, 10);
   $date_posted['bounds']['max_date']   = substr($row['max_date'], 0, 10);
@@ -1180,7 +1181,8 @@ SELECT
 
 $row = pwg_db_fetch_assoc(pwg_query($query));
 
-if ($row)
+// MIN/MAX return NULL when no photo matches (empty gallery, no creation date)
+if ($row and !is_null($row['min_date']))
 {
   $date_created['bounds']['min_date'] = substr($row['min_date'], 0, 10);
   $date_created['bounds']['max_date']   = substr($row['max_date'], 0, 10);
