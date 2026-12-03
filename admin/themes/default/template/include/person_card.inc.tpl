@@ -10,7 +10,7 @@ const str_people_x_photos = "{"%d photos"|translate|escape:javascript}";
 {/footer_script}
 
 <div class="template people-card people-hidden">
-  <i class="people-card-header people-card-lock icon-lock" title="{"Don't show in the gallery"|translate}" style="left: 2px;"></i>
+  <i class="people-card-header people-card-lock icon-lock" title="{"Not visible in the gallery"|translate}" style="left: 2px;"></i>
   
   {if isset($options)}
     <i class="people-card-header people-card-menu icon-ellipsis-vert" style="right: 0;"></i>
@@ -25,8 +25,8 @@ const str_people_x_photos = "{"%d photos"|translate|escape:javascript}";
       {* Example dropdown option : 
         <a class="dropdown-option icon-eye view" href="index.php?/tags/307-2012">{"View in gallery"|translate}</a>
         <a class="dropdown-option icon-picture manage" href="admin.php?page=batch_manager&amp;filter=tag-307">{"Manage photos"|translate}</a>
-        <p class="dropdown-option icon-lock show">{"Show in gallery"|translate}</p>
-        <p class="dropdown-option icon-lock hide">{"Don't show in gallery"|translate}</p>
+        <p class="dropdown-option icon-lock show">{"Make visible"|translate}</p>
+        <p class="dropdown-option icon-lock hide">{"Make invisible"|translate}</p>
         <p class="dropdown-option icon-pencil edit">{"Edit"|translate}</p>
         <p class="dropdown-option icon-trash delete">{"Delete"|translate}</p> *}
     </div>

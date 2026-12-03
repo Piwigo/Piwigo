@@ -1459,10 +1459,6 @@ $lang['Edit person'] = 'Éditer la personne';
 $lang['Associate'] = 'Associer';
 $lang['Associate people'] = 'Associer des personnes';
 $lang['Select one or more people'] = 'Sélectionnez une ou plusieurs personnes';
-$lang['Show in gallery'] = 'Afficher dans la galerie';
-$lang['Show in the gallery'] = 'Afficher dans la galerie';
-$lang['Don\'t show in gallery'] = 'Ne pas afficher dans la galerie';
-$lang['Don\'t show in the gallery'] = 'Ne pas afficher dans la galerie';
 $lang['people per page'] = 'personnes par page';
 $lang['You don\'t have any people yet. Please create one.'] = 'Vous n\'avez encore aucune personne. Créez-en une.';
 $lang['<b>%d</b> people found'] = '<b>%d</b> personnes trouvées';
@@ -1501,5 +1497,9 @@ $lang['Skip the whole setup'] = 'Passer toute la configuration';
 $lang['Already installed and activated'] = 'Déjà installé et activé';
 $lang['Already installed'] = 'Déjà installé';
 $lang['Continue'] = 'Continuer';
+$lang['Visible in the gallery'] = 'Visible dans la galerie';
+$lang['Not visible in the gallery'] = 'Invisible dans la galerie';
+$lang['Make visible'] = 'Rendre visible';
+$lang['Make invisible'] = 'Rendre invisible';
 
 // Leave this line empty

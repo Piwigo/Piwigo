@@ -98,7 +98,7 @@
           <option value="">{'Choose an action'|translate}</option>
           <option value="merge" title="{'At least 2 selected people are needed to merge'|translate}">{'Merge'|translate}</option>
           <option value="delete">{'Delete'|translate}</option>
-          <option value="visibility">{'Show in gallery'|translate}</option>
+          <option value="visibility">{'Visible in the gallery'|translate}</option>
         </select>
       </div>
 
@@ -161,7 +161,7 @@
           <input type="checkbox" name="people_modal_show_gallery" id="people_modal_show_gallery" checked>
           <span class="slider round"></span>
         </label>
-        <label for="people_modal_show_gallery">{'Show in the gallery'|translate}</label>
+        <label for="people_modal_show_gallery">{'Visible in the gallery'|translate}</label>
       </div>
     </div>
     <div class="modal-footer">
@@ -197,8 +197,8 @@
 
 {* PEOPLE TEMPLATE *}
 {assign var="options" value=[
-  'show' => [ 'class' => 'icon-lock show', 'text' => 'Show in gallery'],
-  'hide' => [ 'class' => 'icon-lock hide', 'text' => 'Don\'t show in gallery'],
+  'show' => [ 'class' => 'icon-lock show', 'text' => 'Make visible'],
+  'hide' => [ 'class' => 'icon-lock hide', 'text' => 'Make invisible'],
   'edit' => [ 'class' => 'icon-pencil edit', 'text' => 'Edit'],
   'cover' => [ 'class' => 'icon-picture cover', 'text' => 'Change the cover'],
   'delete' => [ 'class' => 'icon-trash delete', 'text' => 'Delete'],
