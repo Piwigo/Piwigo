@@ -55,6 +55,7 @@ const str_select_album = "{'Select at least one album'|@translate|escape:javascr
 const str_select_tag = "{'Select at least one tag'|@translate|escape:javascript}";
 const str_select_date = "{'Select at least one date'|@translate|escape:javascript}";
 const str_select_filetype = "{'Select at least one type'|@translate|escape:javascript}";
+const str_select_person = "{'Select at least one person'|@translate|escape:javascript}";
 let errorFilters = '';
 {/footer_script}
 
@@ -271,6 +272,20 @@ let errorFilters = '';
       </details>
     </li>
 
+    <li id="filter_people" {if !isset($filter.people)}style="display:none"{/if}>
+      <input type="checkbox" name="filter_people_use" class="useFilterCheckbox" {if isset($filter.people)}checked="checked"{/if}>
+      <p>{'People'|translate}</p>
+      <a href="#" class="removeFilter" title="{'remove this filter'|translate}"><span>[x]</span></a>
+      <select data-selectize="people" placeholder="{'Type in a search term'|translate}"
+        name="filter_people[]" multiple style="width:600px;">
+        {foreach from=$people.all item=person}
+        <option value="{$person.id}" data-data="{$person.data|escape:html}" {if in_array($person.id, $people.selected)}selected="selected"{/if}>{$person.name|escape:html}</option>
+        {/foreach}
+      </select>
+      <label class="font-checkbox"><span class="icon-circle-empty"></span><span><input type="radio" name="people_mode" value="AND" {if !isset($filter.people_mode) or $filter.people_mode eq 'AND'}checked="checked"{/if}> {'All people'|@translate}</span></label>
+      <label class="font-checkbox"><span class="icon-circle-empty"></span><span><input type="radio" name="people_mode" value="OR" {if isset($filter.people_mode) and $filter.people_mode eq 'OR'}checked="checked"{/if}> {'Any person'|@translate}</span></label>
+    </li>
+
     <li id="filter_date_posted" {if !isset($filter.date_posted)}style="display:none"{/if}>
       <input type="checkbox" name="filter_date_posted_use" class="useFilterCheckbox" {if isset($filter.date_posted)}checked="checked"{/if}>
       <p>{'Post date'|@translate}</p>
@@ -367,6 +382,9 @@ let errorFilters = '';
         <a data-value="filter_dimension" {if isset($filter.dimension)}class="disabled"{/if}>{'Dimensions'|@translate}</a>
         <a data-value="filter_filesize" {if isset($filter.filesize)}class="disabled"{/if}>{'Filesize'|@translate}</a>
         <a data-value="filter_filetype"{if isset($filter.filetype)} class="disabled"{/if}>{'File type'|@translate}</a>
+{if !empty($people.all)}
+        <a data-value="filter_people"{if isset($filter.people)} class="disabled"{/if}>{'People'|@translate}</a>
+{/if}
         <a data-value="filter_date_posted"{if isset($filter.date_posted)} class="disabled"{/if}>{'Post date'|@translate}</a>
         <a data-value="filter_date_created"{if isset($filter.date_created)} class="disabled"{/if}>{'Creation date'|@translate}</a>
         <a data-value="filter_search"{if isset($filter.search)} class="disabled"{/if}>{'Search'|@translate}</a>

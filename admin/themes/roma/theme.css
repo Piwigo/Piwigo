@@ -1107,8 +1107,8 @@ li.plupload_delete a.remove-format:hover{color: #c0c0c0;}
 #addFilter:hover{
   color: #ebebeb;
 }
-#filter_category .selectize-input.items.full.has-options.has-items, #filter_tags .selectize-input.items.not-full.has-options, 
-#filter_tags .selectize-input.items.not-full, #filter_search input, #action_move .selectize-input.items.full.has-options.has-items,
+#filter_category .selectize-input.items.full.has-options.has-items, #filter_tags .selectize-input.items.not-full.has-options, #filter_people .selectize-input.items.not-full.has-options,
+#filter_tags .selectize-input.items.not-full, #filter_people .selectize-input.items.not-full, #filter_search input, #action_move .selectize-input.items.full.has-options.has-items,
 #action_dissociate .selectize-input.items.full.has-options.has-items {
   background-color: #444444;
   color: #BFBFBF;

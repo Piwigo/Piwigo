@@ -540,6 +540,14 @@ function load_people(is_init = false) {
       // build and display person card
       $.each(people, function(i, person) {
         people_render_card(people_container, person, i, function(template, p) {
+          // like for tags, photos of the person in the batch manager
+          if (Number(p.photos) > 0) {
+            template.find('.dropdown-option.manage')
+              .attr('href', 'admin.php?page=batch_manager&filter=person-' + Number(p.id));
+          } else {
+            template.find('.dropdown-option.manage').hide();
+          }
+
           const is_visible = 'true' == p.is_visible;
           if (is_visible) {
             template.find('.dropdown-option.show').hide();

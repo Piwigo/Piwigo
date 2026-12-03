@@ -933,6 +933,7 @@ $lang['Mail theme'] = 'Thème des mails';
 $lang['Select at least one tag'] = 'Sélectionnez au moins un tag';
 $lang['Select at least one date'] = 'Sélectionnez au moins une date';
 $lang['Select at least one type'] = 'Sélectionnez au moins un type';
+$lang['Select at least one person'] = 'Sélectionnez au moins une personne';
 $lang['Basic settings'] = 'Paramètres de base';
 $lang['Loading...'] = 'Chargement...';
 $lang['Show %s users'] = 'Afficher %s utilisateurs';

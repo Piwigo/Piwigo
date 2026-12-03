@@ -7100,9 +7100,9 @@ li.plupload_delete a:hover {background: url("images/cancelhover.svg")!important;
 #checkActions span {font-weight: bold;color: #555555;}
 #filterList select {display: block; padding: 10px 18px; margin-bottom: 5px; width: 290px;}
 #filterList li {margin-left: 25px; margin-bottom: 15px;}
-#filter_tags .selectize-input.items.not-full.has-options, #filter_tags .selectize-input.items.not-full {padding: 10px 18px;}
-#filter_tags .selectize-input {width: 300px; box-shadow: none; border-radius: inherit;}
-#filter_tags .selectize-control.multi.plugin-remove_button {width: 300px !important;}
+#filter_tags .selectize-input.items.not-full.has-options, #filter_people .selectize-input.items.not-full.has-options, #filter_tags .selectize-input.items.not-full, #filter_people .selectize-input.items.not-full {padding: 10px 18px;}
+#filter_tags .selectize-input, #filter_people .selectize-input {width: 300px; box-shadow: none; border-radius: inherit;}
+#filter_tags .selectize-control.multi.plugin-remove_button, #filter_people .selectize-control.multi.plugin-remove_button {width: 300px !important;}
 #filter_category .selectize-input.items.full.has-options.has-items {padding: 10px 18px; width: 610px; margin-bottom: 5px;}
 #filterList .selectize-input.items.not-full.has-options {margin-bottom: 5px;}
 #applyFilter, .addFilter-button {margin-left: 0;float: left;height: 45.6px;font-size: 1em;border: none;cursor: pointer;transition: ease 0.2s;display: flex;align-items: center;justify-content: center; padding: 0px 10px;}
@@ -7167,7 +7167,7 @@ li.plupload_delete a:hover {background: url("images/cancelhover.svg")!important;
 #batchManagerGlobal #filterList li#filter_filetype .selected-text {color: #4E4E4E; width: 240px; display: inline-block;}
 #filter_filetype .custom-select-title::before {margin-left: 242px; top: 50%;}
 #filter_search input {width: 300px; box-sizing: border-box; padding: 11px 18px;}
-#applyFilter, #addFilter,#filterList select, #filter_tags .selectize-input.items.not-full.has-options, .pictureLevels select, #permitAction select, .sort-by select, #batchManagerGlobal #filterList li#filter_filetype .selected-text {
+#applyFilter, #addFilter,#filterList select, #filter_tags .selectize-input.items.not-full.has-options, #filter_people .selectize-input.items.not-full.has-options, .pictureLevels select, #permitAction select, .sort-by select, #batchManagerGlobal #filterList li#filter_filetype .selected-text {
 	font-family: "Open Sans", "Lucida Grande",Verdana,Arial,"Bitstream Vera Sans",sans-serif;
 	-webkit-appearance: none;
 	font-weight: 700;

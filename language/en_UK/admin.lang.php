@@ -701,6 +701,7 @@ $lang['Select at least one user'] = "Select at least one user";
 $lang['Select at least one tag'] = "Select at least one tag";
 $lang['Select at least one date'] = "Select at least one date";
 $lang['Select at least one type'] = "Select at least one type";
+$lang['Select at least one person'] = "Select at least one person";
 $lang['Select at least two tags for merging'] = 'Select at least two tags for merging';
 $lang['Select files'] = 'Select files';
 $lang['Select groups...'] = 'Select groups...';

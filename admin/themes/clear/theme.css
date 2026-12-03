@@ -705,8 +705,8 @@ li.plupload_delete a.remove-format:hover{color: #474747;}
 
 #checkActions a, .deleteDerivButtons a {background-color: #E8E8E8;}
 #filterList select, .pictureLevels select, #permitAction select, .sort-by select, #batchManagerGlobal #filterList li#filter_filetype .custom-select-title {background-color: #FFF; color: #4E4E4E; border: 2px solid #7070704f !important; outline: none !important;}
-#filter_category .selectize-input.items.full.has-options.has-items, #filter_tags .selectize-input.items.not-full.has-options,
-#filter_tags .selectize-input.items.not-full, #filter_search input, #action_move .selectize-input.items.full.has-options.has-items,
+#filter_category .selectize-input.items.full.has-options.has-items, #filter_tags .selectize-input.items.not-full.has-options, #filter_people .selectize-input.items.not-full.has-options,
+#filter_tags .selectize-input.items.not-full, #filter_people .selectize-input.items.not-full, #filter_search input, #action_move .selectize-input.items.full.has-options.has-items,
 #action_dissociate .selectize-input.items.full.has-options.has-items {
   border: 2px solid #7070704f !important;
   background: #FFF;

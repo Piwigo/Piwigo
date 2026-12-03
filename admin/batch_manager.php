@@ -196,6 +196,19 @@ if (isset($_POST['submitFilter']))
     $_SESSION['bulk_manager_filter']['filetype'] = array_map('trim', $_POST['filter_filetype']);
   }
 
+  if (isset($_POST['filter_people_use']) && !empty($_POST['filter_people']))
+  {
+    check_input_parameter('filter_people', $_POST, true, PATTERN_ID);
+    // unique ids, the AND mode compares the number of distinct people
+    $_SESSION['bulk_manager_filter']['people'] = array_values(array_unique(array_map('intval', $_POST['filter_people'])));
+    $_SESSION['bulk_manager_filter']['people_mode'] = 'AND';
+
+    if (isset($_POST['people_mode']) and in_array($_POST['people_mode'], array('AND', 'OR')))
+    {
+      $_SESSION['bulk_manager_filter']['people_mode'] = $_POST['people_mode'];
+    }
+  }
+
   if (isset($_POST['filter_date_posted_use']))
   {
     foreach (array('min_date', 'max_date') as $bound)
@@ -308,6 +321,15 @@ elseif (isset($_GET['filter']))
       {
         $_SESSION['bulk_manager_filter']['tags'] = array($value);
         $_SESSION['bulk_manager_filter']['tag_mode'] = 'AND';
+      }
+      break;
+
+    case 'person':
+      // filter=person-12
+      if (preg_match(PATTERN_ID, $value))
+      {
+        $_SESSION['bulk_manager_filter']['people'] = array((int)$value);
+        $_SESSION['bulk_manager_filter']['people_mode'] = 'AND';
       }
       break;
 
@@ -711,6 +733,29 @@ SELECT id
   $filter_sets[] = query2array($query, null, 'id');
 }
 
+if (!empty($_SESSION['bulk_manager_filter']['people']))
+{
+  $person_ids = $_SESSION['bulk_manager_filter']['people'];
+
+  // AND: photos with all the selected people, OR: with any of them
+  $query = '
+SELECT image_id
+  FROM '.IMAGE_PERSON_TABLE.'
+  WHERE person_id IN ('.implode(',', $person_ids).')
+  GROUP BY image_id';
+
+  if ('OR' != ($_SESSION['bulk_manager_filter']['people_mode'] ?? 'AND') and count($person_ids) > 1)
+  {
+    $query.= '
+  HAVING COUNT(DISTINCT person_id) = '.count($person_ids);
+  }
+
+  $query.= '
+;';
+
+  $filter_sets[] = query2array($query, null, 'image_id');
+}
+
 if (isset($_SESSION['bulk_manager_filter']['date_posted']))
 {
   $filter = $_SESSION['bulk_manager_filter']['date_posted'];
@@ -1037,6 +1082,46 @@ if (isset($_SESSION['bulk_manager_filter']['filetype']))
 }
 
 $template->assign('filetype', $filetype);
+
+// +-----------------------------------------------------------------------+
+// | people                                                                |
+// +-----------------------------------------------------------------------+
+
+$people = array(
+  'all' => array(),
+  'selected' => array(),
+);
+
+// all people, visible in the gallery or not, with at least one photo
+$query = '
+SELECT
+    p.id,
+    p.name,
+    COUNT(ip.image_id) AS counter
+  FROM '.PERSONS_TABLE.' AS p
+    INNER JOIN '.IMAGE_PERSON_TABLE.' AS ip ON ip.person_id = p.id
+  GROUP BY p.id, p.name
+  ORDER BY p.name
+;';
+$people['all'] = query2array($query);
+
+// option data for selectize, the name is rendered escaped by the script
+foreach ($people['all'] as $i => $person)
+{
+  $people['all'][$i]['data'] = json_encode(
+    array(
+      'name' => $person['name'],
+      'counter' => (int)$person['counter'],
+    )
+  );
+}
+
+if (isset($_SESSION['bulk_manager_filter']['people']))
+{
+  $people['selected'] = $_SESSION['bulk_manager_filter']['people'];
+}
+
+$template->assign('people', $people);
 
 // +-----------------------------------------------------------------------+
 // | date_posted                                                           |

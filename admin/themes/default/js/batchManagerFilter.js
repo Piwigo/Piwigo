@@ -127,6 +127,23 @@ $(document).ready(function () {
   
   updateFiletypeSelectedText();
 
+  // People filter, names are escaped because they are stored raw
+  $('.filterBlock select[data-selectize="people"]').selectize({
+    valueField: 'id',
+    labelField: 'name',
+    sortField: 'name',
+    searchField: ['name'],
+    plugins: ['remove_button'],
+    render: {
+      option: function(data, escape) {
+        return '<div class="option">' + escape(data.name) + ' <i>(' + Number(data.counter) + ')</i></div>';
+      },
+      item: function(data, escape) {
+        return '<div class="item">' + escape(data.name) + '</div>';
+      },
+    },
+  });
+
   // Date posted filter
   $('#date_posted_min_date, #date_posted_max_date').on('click', function() {
     if (typeof this.showPicker === 'function') {
@@ -210,6 +227,12 @@ $(document).ready(function () {
     }
   });
 
+  $('.filterBlock select[data-selectize="people"]').on('change', function() {
+    if ($(this).val()) {
+      hide_filters_error(str_select_person);
+    }
+  });
+
   $('#applyFilter').on('click', function(e) {
     if ($('#filter_tags').is(':visible')) {
       const tags = $('.filterBlock select[data-selectize="tags"]');
@@ -242,6 +265,18 @@ $(document).ready(function () {
         show_filters_error(str_select_filetype);
         $('#filter_filetype .removeFilter').off('click.apply').on('click.apply', function() {
           hide_filters_error(str_select_filetype);
+        });
+      }
+    }
+
+    if ($('#filter_people').is(':visible')) {
+      const people = $('.filterBlock select[data-selectize="people"]').val();
+
+      if (!people || people.length === 0) {
+        e.preventDefault();
+        show_filters_error(str_select_person);
+        $('#filter_people .removeFilter').off('click.apply').on('click.apply', function() {
+          hide_filters_error(str_select_person);
         });
       }
     }
