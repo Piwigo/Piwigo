@@ -241,6 +241,40 @@ if ( empty($page['is_external']) )
     );
   }
 
+  if (isset($page['people']))
+  {
+    $people = get_common_people(
+      $page['items'],
+      $conf['related_people_items_number'],
+      $page['person_ids']
+    );
+
+    $related_people = array();
+
+    foreach ($people as $person)
+    {
+      $related_people[] = array_merge(
+        $person,
+        array(
+          'U_ADD' => make_index_url(
+            array(
+              'people' => array_merge(
+                $page['people'],
+                array($person)
+                )
+              )
+            ),
+          'URL' => make_index_url( array( 'people' => array($person) )
+            ),
+          )
+        );
+    }
+
+    include_once(PHPWG_ROOT_PATH.'include/selected_people.inc.php');
+
+    $template->assign('COMBINABLE_PEOPLE', $related_people);
+  }
+
   if (isset($page['category']) and is_admin() and $conf['index_edit_icon'])
   {
     $template->assign(

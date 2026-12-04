@@ -122,6 +122,7 @@
   </h2>
 
 {$SELECTED_TAGS_TEMPLATE}
+{$SELECTED_PEOPLE_TEMPLATE}
 </div>
 
 {if isset($chronology_views)}
@@ -194,6 +195,10 @@
 
 {if isset($COMBINABLE_TAGS)}
 {include file='include/related_tags.inc.tpl'}
+{/if}
+
+{if !empty($COMBINABLE_PEOPLE)}
+{include file='include/related_people.inc.tpl'}
 {/if}
 </div>
 

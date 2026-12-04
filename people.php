@@ -74,7 +74,7 @@ foreach ($people as $person)
     'people',
     array(
       'name' => $person['name'],
-      'url' => make_index_url(array('person' => $person)),
+      'url' => make_index_url(array('people' => array($person))),
       'counter' => $person['counter'],
       'src' => $cover['src'] ?? null,
       'face' => $cover ? get_person_face_background($cover) : null,

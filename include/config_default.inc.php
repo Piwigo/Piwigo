@@ -796,6 +796,10 @@ $conf['tag_letters_column_number'] = 4;
 // people_per_page: number of people displayed per page in the gallery
 $conf['people_per_page'] = 60;
 
+// related_people_items_number: number of related people to show on the
+// page of a person. Only the most represented people will be shown
+$conf['related_people_items_number'] = 20;
+
 // +-----------------------------------------------------------------------+
 // | Related albums                                                        |
 // +-----------------------------------------------------------------------+

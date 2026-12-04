@@ -361,6 +361,8 @@ else
 // +-----------------------------------------------------------------------+
   else if ($page['section'] == 'people')
   {
+    $page['person_ids'] = array_keys($page['people']);
+
     $query = '
 SELECT id
   FROM '.IMAGES_TABLE.'
@@ -368,7 +370,9 @@ SELECT id
   WHERE id IN (
     SELECT image_id
       FROM '.IMAGE_PERSON_TABLE.'
-      WHERE person_id = '.$page['person']['id'].'
+      WHERE person_id IN ('.implode(',', $page['person_ids']).')
+      GROUP BY image_id
+      HAVING COUNT(DISTINCT person_id) = '.count($page['person_ids']).'
   )
 '.get_sql_condition_FandF(
       array(
@@ -391,8 +395,7 @@ SELECT id
     $page = array_merge(
       $page,
       array(
-        'title' => '<a href="'.get_root_url().'people.php" title="'.l10n('display available people').'">'.l10n('People').'</a>'.$conf['level_separator']
-                    .'<a href="'.duplicate_index_url(array('start'=>0)).'">'.htmlspecialchars($page['person']['name']).'</a>',
+        'title' => '<a href="'.get_root_url().'people.php" title="'.l10n('display available people').'">'.l10n('People').'</a> ',
         'items' => $items,
         )
       );
@@ -648,6 +651,13 @@ elseif ('tags'==$page['section'])
     $page['meta_robots']=array('noindex'=>1, 'nofollow'=>1);
   }
 }
+elseif ('people'==$page['section'])
+{
+  if ( count($page['person_ids'])>1 )
+  {
+    $page['meta_robots']=array('noindex'=>1, 'nofollow'=>1);
+  }
+}
 elseif ('recent_cats'==$page['section'])
 {
   $page['meta_robots']['noindex']=1;
@@ -733,10 +743,14 @@ elseif (isset($page['tags']))
   }
   
 }
-elseif (isset($page['person']))
+elseif (isset($page['people']))
 {
-  array_push($page['body_classes'], 'person-'.$page['person']['id']);
-  $page['body_data']['person_id'] = $page['person']['id'];
+  $page['body_data']['person_ids'] = array();
+  foreach ($page['people'] as $person)
+  {
+    array_push($page['body_classes'], 'person-'.$person['id']);
+    array_push($page['body_data']['person_ids'], $person['id']);
+  }
 }
 elseif (isset($page['search']))
 {

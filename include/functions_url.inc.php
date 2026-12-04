@@ -327,7 +327,7 @@ function make_section_in_url($params)
     $section_of = array(
       'category' => 'categories',
       'tags'     => 'tags',
-      'person'   => 'people',
+      'people'   => 'people',
       'list'     => 'list',
       'search'   => 'search',
       );
@@ -432,10 +432,15 @@ function make_section_in_url($params)
     }
     case 'people' :
     {
-      $section_string.= '/people/'.$params['person']['id'];
-      if (!empty($params['person']['url_name']))
+      $section_string.= '/people';
+
+      foreach ($params['people'] as $person)
       {
-        $section_string.= '-'.$params['person']['url_name'];
+        $section_string.= '/'.$person['id'];
+        if (!empty($person['url_name']))
+        {
+          $section_string.= '-'.$person['url_name'];
+        }
       }
 
       break;
@@ -636,22 +641,29 @@ function parse_section_url( $tokens, &$next_token)
   }
   elseif ( 'people' == @$tokens[$next_token] )
   {
-    $next_token++;
-
-    if (!isset($tokens[$next_token]) or !preg_match('/^(\d+)(?:-.*)?$/', $tokens[$next_token], $matches))
-    {
-      bad_request('a person id is required');
-    }
-    $next_token++;
-
-    $person = get_person_by_id($matches[1]);
-    if (!can_see_people() or empty($person) or 'true' != $person['is_visible'])
-    {
-      page_not_found(l10n('Requested person does not exist'), get_root_url());
-    }
-
     $page['section'] = 'people';
-    $page['person'] = $person;
+    $page['people'] = array();
+
+    $next_token++;
+    $i = $next_token;
+
+    while (isset($tokens[$i]) and preg_match('/^(\d+)(?:-.*)?$/', $tokens[$i], $matches))
+    {
+      $person = get_person_by_id($matches[1]);
+      if (!can_see_people() or empty($person) or 'true' != $person['is_visible'])
+      {
+        page_not_found(l10n('Requested person does not exist'), get_root_url());
+      }
+
+      $page['people'][ $person['id'] ] = $person;
+      $i++;
+    }
+    $next_token = $i;
+
+    if (empty($page['people']))
+    {
+      bad_request('at least one person required');
+    }
   }
   elseif ( 'favorites' == @$tokens[$next_token] )
   {

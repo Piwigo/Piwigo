@@ -941,6 +941,43 @@ SELECT p.id, p.name, p.url_name, p.cover_image_person_id, COUNT(DISTINCT ip.imag
 }
 
 /**
+ * Visible people on the given images, the most represented first.
+ *
+ * @param int[] $items
+ * @param int $max_people
+ * @param int[] $excluded_person_ids
+ * @return array [id, name, url_name, counter]
+ */
+function get_common_people(array $items, int $max_people, array $excluded_person_ids = array())
+{
+  if (empty($items))
+  {
+    return array();
+  }
+
+  $query = '
+SELECT p.id, p.name, p.url_name, COUNT(DISTINCT ip.image_id) AS counter
+  FROM '.IMAGE_PERSON_TABLE.' AS ip
+    INNER JOIN '.PERSONS_TABLE.' AS p ON p.id = ip.person_id
+  WHERE ip.image_id IN ('.implode(',', $items).')
+    AND p.is_visible = \'true\'';
+
+  if (!empty($excluded_person_ids))
+  {
+    $query.= '
+    AND p.id NOT IN ('.implode(',', $excluded_person_ids).')';
+  }
+
+  $query.= '
+  GROUP BY p.id
+  ORDER BY counter DESC, p.name
+  LIMIT '.$max_people.'
+;';
+
+  return query2array($query);
+}
+
+/**
  * Faces used as covers, the front crops them from the image.
  *
  * @param int[] $image_person_ids
