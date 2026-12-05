@@ -189,6 +189,11 @@ UPDATE '. PLUGINS_TABLE .'
         if (!isset($crt_db_plugin))
         {
           $errors = $this->perform_action('install', $plugin_id);
+          if (!empty($errors))
+          {
+            $activity_details['result'] = 'error';
+            break;
+          }
           list($crt_db_plugin) = get_db_plugins(null, $plugin_id);
           load_conf_from_db();
         }

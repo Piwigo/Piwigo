@@ -343,7 +343,7 @@ if (isset($_POST['install_extension']))
   }
   else
   {
-    echo json_encode(array('status' => 'error', 'message' => implode(' ', $errors)));
+    echo json_encode(array('status' => 'error', 'message' => is_array($errors) ? implode(' ', $errors) : $errors));
   }
   exit();
 }
