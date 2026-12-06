@@ -926,14 +926,19 @@ function upload_file_eps($representative_ext, $file_path)
 
 function prepare_directory($directory)
 {
+  global $conf;
+
   if (!is_dir($directory)) {
     if (substr(PHP_OS, 0, 3) == 'WIN')
     {
       $directory = str_replace('/', DIRECTORY_SEPARATOR, $directory);
     }
-    umask(0000);
+    // same approach as mkgetdir(): use $conf['chmod_value'] and restore the umask
+    $umask = umask(0);
     $recursive = true;
-    if (!@mkdir($directory, 0777, $recursive))
+    $mkd = @mkdir($directory, $conf['chmod_value'], $recursive);
+    umask($umask);
+    if (!$mkd)
     {
       die('[prepare_directory] cannot create directory "'.$directory.'"');
     }
@@ -942,7 +947,7 @@ function prepare_directory($directory)
   if (!is_writable($directory))
   {
     // last chance to make the directory writable
-    @chmod($directory, 0777);
+    @chmod($directory, $conf['chmod_value']);
 
     if (!is_writable($directory))
     {
@@ -1145,7 +1150,7 @@ function ready_for_upload_message()
   {
     if (!is_writable($conf['upload_dir']))
     {
-      @chmod($conf['upload_dir'], 0777);
+      @chmod($conf['upload_dir'], $conf['chmod_value']);
 
       if (!is_writable($conf['upload_dir']))
       {
