@@ -32,7 +32,7 @@ if (!empty($_POST))
 {
   check_pwg_token();
 
-  if ($category['status'] != $_POST['status'] or ($category['status'] != 'public' and isset($_POST['apply_on_sub'])))
+  if ($category['status'] != $_POST['status'] or isset($_POST['apply_on_sub']))
   {
     $cat_ids = array($page['cat']);
     if (isset($_POST['apply_on_sub']))
