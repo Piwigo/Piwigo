@@ -2642,3 +2642,7 @@ div.error .jGrowl-popup-icon,
   background-color: rgba(255, 255, 255, 0.1);
   color: #e0e0e0;
 }
+
+.album-mosaic {
+  color: #c1c1c1;
+}

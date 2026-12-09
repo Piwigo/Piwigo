@@ -1157,3 +1157,7 @@ div.error .jGrowl-popup-icon,
 .messages a:hover{
   color: #274159;
 }
+
+.album-mosaic-panel-value {
+  color: #3c3c3c;
+}

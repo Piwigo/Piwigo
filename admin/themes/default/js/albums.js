@@ -180,7 +180,7 @@ $(document).ready(() => {
         name : $(".RenameAlbumLabelUsername input").val(),
       },
       success: function (raw_data) {
-        data = jQuery.parseJSON(raw_data);
+        const data = jQuery.parseJSON(raw_data);
         const node_id = $("#cat-"+catToEdit).find('.move-cat-toogler').attr('data-id');
         const node = $('.tree').tree('getNodeById', node_id);
         node.name = $(".RenameAlbumLabelUsername input").val();
@@ -243,7 +243,7 @@ $(document).ready(() => {
         position : newAlbumPosition
       },
       success: function (raw_data) {
-        data = jQuery.parseJSON(raw_data);
+        const data = jQuery.parseJSON(raw_data);
         var parent_node = $('.tree').tree('getNodeById', newAlbumParent);
         if (parent_node && parent_node.load_on_demand && parent_node.haveChildren) {
           loadOnDemand(parent_node);
@@ -821,7 +821,7 @@ function changeParent(node, parent, rank) {
         oldParent = node.parent
       },
       success: function (raw_data) {
-        data = jQuery.parseJSON(raw_data);
+        const data = jQuery.parseJSON(raw_data);
         if (data.stat === "ok") {
           changeRank(node, rank)
           const updated_cats = data.result.updated_cats;
@@ -855,7 +855,7 @@ function changeRank(node, rank) {
         rank : rank
       },
       success: function (raw_data) {
-        data = jQuery.parseJSON(raw_data);
+        const data = jQuery.parseJSON(raw_data);
         if (data.stat === "ok") {
           res();
         } else {

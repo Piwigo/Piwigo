@@ -12,7 +12,7 @@ $(function() {
 
 // Update the page according to the search field
 function updateSearch () {
-  let string = $('.search-input').val();
+  let string = $('#cat_search_input').val();
   $('.search-album-result').html("");
   $('.search-album-noresult').hide();
   $(".limit-album-reached").hide();
