@@ -2401,7 +2401,7 @@ function create_tag($tag_name)
   $query = '
 SELECT id
   FROM '.TAGS_TABLE.'
-  WHERE name = \''.$tag_name.'\'
+  WHERE name = \''.pwg_db_real_escape_string($tag_name).'\'
 ;';
   $existing_tags = query2array($query, null, 'id');
 
@@ -2410,8 +2410,8 @@ SELECT id
     single_insert(
       TAGS_TABLE,
       array(
-        'name' => $tag_name,
-        'url_name' => trigger_change('render_tag_url', $tag_name),
+        'name' => pwg_db_real_escape_string($tag_name),
+        'url_name' => pwg_db_real_escape_string(trigger_change('render_tag_url', $tag_name)),
         )
       );
 
