@@ -395,7 +395,7 @@ $(function() {
     });
 
     $.ajax({
-      url: 'ws.php?format=json&method=pwg.images.getInfo',
+      url: 'ws.php?format=json&method=pwg.images.getAdminInfo',
       type: 'GET',
       dataType: 'json',
       data: {image_id: id},

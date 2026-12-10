@@ -833,6 +833,17 @@ function ws_addDefaultMethods( $arr )
     );
 
   $service->addMethod(
+      'pwg.images.getAdminInfo',
+      'ws_images_getAdminInfo',
+      array(
+        'image_id' => array('type'=>WS_TYPE_ID),
+        ),
+      'Returns information about an image, without permission check.',
+      $ws_functions_root . 'pwg.images.php',
+      array('admin_only'=>true)
+    );
+
+  $service->addMethod(
       'pwg.images.exist',
       'ws_images_exist',
       array(

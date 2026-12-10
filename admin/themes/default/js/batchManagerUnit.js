@@ -460,15 +460,15 @@ function updateBlock(pictureId) {
     type: 'GET',
     dataType: 'json',
     data: {
-      method: 'pwg.images.getInfo',
+      method: 'pwg.images.getAdminInfo',
       image_id: pictureId
     },
     success: function(response) {
       if (response.stat === 'ok') {
-        $("#picture-" + pictureId + " #name").val(response.result.name);
+        $("#picture-" + pictureId + " #name").val(response.result.name_raw);
         $("#picture-" + pictureId + " #author").val(response.result.author);
         $("#picture-" + pictureId + " #date_creation").val(response.result.date_creation); //TODO
-        $("#picture-" + pictureId + " #description").val(response.result.comment);
+        $("#picture-" + pictureId + " #description").val(response.result.comment_raw);
         $("#picture-" + pictureId + " #level").val(response.result.level);
         $("#picture-" + pictureId + " #filename").text(response.result.file);
         $("#picture-" + pictureId + " #filesize").text(response.result.filesize);

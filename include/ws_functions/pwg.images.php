@@ -614,6 +614,86 @@ SELECT id, date, author, content
 
 /**
  * API method
+ * Returns information about an image, without permission check (admin only)
+ * @param mixed[] $params
+ *    @option int image_id
+ */
+function ws_images_getAdminInfo($params, $service)
+{
+  if (!is_admin())
+  {
+    return new PwgError(401, 'Access denied');
+  }
+
+  // no permission filter on purpose: admins must see pending/private photos
+  $query = '
+SELECT *
+  FROM '. IMAGES_TABLE .'
+  WHERE id = '. $params['image_id'] .'
+;';
+  $rows = query2array($query);
+  if (0 == count($rows))
+  {
+    return new PwgError(404, 'image_id not found');
+  }
+  $row = $rows[0];
+
+  $image = array(
+    'id' => (int)$row['id'],
+    'file' => $row['file'],
+    'name' => strip_tags(trigger_change('render_element_name', $row['name'], __FUNCTION__) ?? ''),
+    'name_raw' => $row['name'],
+    'author' => $row['author'],
+    'comment' => trigger_change('render_element_description', $row['comment'], __FUNCTION__),
+    'comment_raw' => $row['comment'],
+    'width' => (int)$row['width'],
+    'height' => (int)$row['height'],
+    'filesize' => (int)$row['filesize'],
+    'level' => (int)$row['level'],
+    'date_creation' => $row['date_creation'],
+    'date_available' => $row['date_available'],
+    );
+  $image = array_merge($image, ws_std_get_urls($row));
+
+  // all related albums, including those forbidden to the current admin
+  $query = '
+SELECT
+    c.id,
+    c.name,
+    c.global_rank
+  FROM '. IMAGE_CATEGORY_TABLE .' AS ic
+    INNER JOIN '. CATEGORIES_TABLE .' AS c ON c.id = ic.category_id
+  WHERE ic.image_id = '. $image['id'] .'
+;';
+  $categories = query2array($query);
+  usort($categories, 'global_rank_compare');
+
+  $related_categories = array();
+  foreach ($categories as $category)
+  {
+    $related_categories[] = array(
+      'id' => (int)$category['id'],
+      'name' => strip_tags(trigger_change('render_category_name', $category['name'], __FUNCTION__) ?? ''),
+      );
+  }
+
+  $related_tags = array();
+  foreach (get_common_tags(array($image['id']), -1) as $tag)
+  {
+    $related_tags[] = array(
+      'id' => (int)$tag['id'],
+      'name' => $tag['name'],
+      );
+  }
+
+  $image['categories'] = new PwgNamedArray($related_categories, 'category', array('id'));
+  $image['tags'] = new PwgNamedArray($related_tags, 'tag', array('id'));
+
+  return $image;
+}
+
+/**
+ * API method
  * Rates an image
  * @param mixed[] $params
  *    @option int image_id
