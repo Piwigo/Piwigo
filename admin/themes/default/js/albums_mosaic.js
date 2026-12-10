@@ -102,6 +102,10 @@ $(function() {
     if ('mosaic' == view) {
       current = albumFromHash();
       render();
+    } else if (ROOT != current && !isSearching()) {
+      // back to the list view on the album displayed in mosaic view
+      loadTreePath(current);
+      focusAlbumInTree(current);
     }
   }
 
@@ -561,6 +565,19 @@ $(function() {
     });
   }
 
+  // "mosaic view" icon of an album in the list view
+  $tree.on('click', '.move-cat-mosaic', function(e) {
+    e.preventDefault();
+
+    // the tree gets hidden, the tooltip would not get its mouseleave
+    $(this).trigger('mouseleave');
+
+    history.pushState(null, '', albumHash(String($(this).attr('data-id'))));
+    $('#albumsViewMosaic').prop('checked', true);
+    setView('mosaic');
+    window.scrollTo(0, 0);
+  });
+
   $('input[name=albums_view]').on('change', function() {
     setView($(this).val());
   });
@@ -770,6 +787,12 @@ $(function() {
   } catch (e) {}
 
   if ('mosaic' == storedView) {
+    // coming from the "Manage sub-albums" link (parent_id), open that album,
+    // unless the URL already has one (reload after a navigation in mosaic view)
+    if (-1 != openCat && '' == location.hash) {
+      history.replaceState(null, '', albumHash(String(openCat)));
+    }
+
     $('#albumsViewMosaic').prop('checked', true);
     setView('mosaic');
   }

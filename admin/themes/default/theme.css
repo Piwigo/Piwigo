@@ -5382,7 +5382,11 @@ FORM#categoryOrdering p.albumActions .userSeparator {margin:0 5px;}
 }
 
 .move-cat-action a {
-  padding: 21px 8px;
+  /* full height of the album row, so the hover background does not overflow */
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 8px;
   font-weight: bold;
   cursor: pointer;
   text-align: center;

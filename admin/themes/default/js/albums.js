@@ -145,16 +145,7 @@ $(document).ready(() => {
   });
 
   if (openCat != -1) {
-    nodeToGo = $('.tree').tree('getNodeById', openCat);
-
-    goToNode(nodeToGo, nodeToGo);
-    if (nodeToGo.children) {
-      $(".tree").tree("openNode", nodeToGo, false);
-    }
-
-    $([document.documentElement, document.body]).animate({
-      scrollTop: $("#cat-"+openCat).offset().top - ($(window).height() / 2) + ($("#cat-"+openCat).outerHeight() / 2)
-    }, 500);
+    focusAlbumInTree(openCat);
   }
 
   // RenameAlbumPopIn
@@ -371,7 +362,7 @@ function createAlbumNode(node, li) {
         +'<a class="move-cat-add icon-add-album tiptip" title="'+ str_add_album +'" href="#" data-aid="'+node.id+'"></a>'
         +'<a class="move-cat-edit icon-pencil tiptip" title="'+ str_edit_album +'" href="admin.php?page=album-'+node.id+'"></a>'
         +'<a class="move-cat-upload icon-plus-circled tiptip" title="'+ str_add_photo +'" href="admin.php?page=photos_add&album='+node.id+'"></a>'
-        +'<a class="move-cat-see icon-eye tiptip" title="'+ str_visit_gallery +'" href="index.php?/category/'+node.id+'"></a>'
+        +'<a class="move-cat-mosaic icon-th-large tiptip" title="'+ str_mosaic_view +'" href="#album-'+node.id+'" data-id="'+node.id+'"></a>'
         +'<a data-id="'+node.id+'" class="move-cat-order icon-sort-name-up tiptip" title="'+ str_sort_order +'"></a>'
         +'<a data-id="'+node.id+'" class="move-cat-delete icon-trash tiptip" title="'+ str_delete_album +'" ></a>'
       +"</div>"
@@ -447,10 +438,6 @@ function createAlbumNode(node, li) {
 
   if (!(node.nb_sub_photos)) {
     cont.find(".nb-sub-photos").hide();
-  }
-
-  if (node.has_not_access) {
-    cont.find(".move-cat-see").addClass("notClickable");
   }
 }
 
@@ -652,6 +639,31 @@ function setSubcatsBadge(node) {
 function updateTitleBadge(new_nb_albums) {
   nb_albums = new_nb_albums;
   $(".badge-number").text(new_nb_albums);
+}
+
+/**
+ * Opens the tree down to an album, highlights it and scrolls to it. The
+ * nodes of its path must already be loaded (see load_on_demand).
+ */
+function focusAlbumInTree(id) {
+  const node = $('.tree').tree('getNodeById', id);
+  if (!node) {
+    return;
+  }
+
+  // only one highlighted album, and the animation is replayed on the same one
+  $('.tree .animateFocus').removeClass('animateFocus');
+  void $('.tree')[0].offsetWidth;
+
+  goToNode(node, node);
+  if (node.children) {
+    $('.tree').tree('openNode', node, false);
+  }
+
+  const $cat = $('#cat-' + id);
+  $([document.documentElement, document.body]).stop().animate({
+    scrollTop: $cat.offset().top - ($(window).height() / 2) + ($cat.outerHeight() / 2)
+  }, 500);
 }
 
 function goToNode(node, firstNode) {

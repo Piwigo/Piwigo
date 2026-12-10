@@ -48,6 +48,7 @@ const str_add_album = '{'Add sub-album'|@translate|escape:javascript}';
 const str_edit_album = '{'Edit album'|@translate|escape:javascript}';
 const str_add_photo = '{'Add Photos'|@translate|escape:javascript}';
 const str_visit_gallery = '{'Visit Gallery'|@translate|escape:javascript}';
+const str_mosaic_view = '{'Mosaic view'|@translate|escape:javascript}';
 const str_sort_order = '{'Automatic sort order'|@translate|escape:javascript}';
 const str_delete_album = '{'Delete album'|@translate|escape:javascript}';
 const str_root_order = '{'Apply to root albums'|@translate|escape:javascript}';
