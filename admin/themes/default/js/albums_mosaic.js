@@ -2,6 +2,10 @@ $(function() {
   const VIEW_KEY = 'pwg_albums_view';
   const PHOTOS_PER_PAGE = 100;
   const MAX_CRUMBS = 4;
+  const PANEL_MARGIN = 20;
+  const PANEL_MIN_HEIGHT = 300;
+  const PANEL_MAX_WIDTH = 600;
+  const PANEL_RATIO = 0.47;
   const ROOT = '0';
   const COLORS = ['icon-red', 'icon-blue', 'icon-yellow', 'icon-purple', 'icon-green'];
 
@@ -10,6 +14,8 @@ $(function() {
   const $albums = $mosaic.find('.album-mosaic-albums');
   const $photos = $mosaic.find('.album-mosaic-photos');
   const $loading = $mosaic.find('.album-mosaic-loading');
+  const $body = $mosaic.find('.album-mosaic-body');
+  const $main = $mosaic.find('.album-mosaic-main');
   const $panel = $mosaic.find('.album-mosaic-panel');
   const $crumbs = $mosaic.find('.album-mosaic-crumbs');
 
@@ -363,11 +369,15 @@ $(function() {
 
   function openPhoto(id) {
     const token = ++panelToken;
+    const $photo = $photos.find('.album-mosaic-photo[data-id="' + id + '"]');
 
-    $photos.find('.selected').removeClass('selected');
-    $photos.find('.album-mosaic-photo[data-id="' + id + '"]').addClass('selected');
-    $mosaic.addClass('with-panel');
-    $panel.addClass('loading');
+    keepInPlace($photo, function() {
+      $photos.find('.selected').removeClass('selected');
+      $photo.addClass('selected');
+      $mosaic.addClass('with-panel');
+      $panel.addClass('loading');
+      resizePanel();
+    });
 
     $.ajax({
       url: 'ws.php?format=json&method=pwg.images.getInfo',
@@ -397,7 +407,45 @@ $(function() {
   function closePanel() {
     panelToken++;
     $mosaic.removeClass('with-panel');
+    $main.css('width', '');
     $photos.find('.selected').removeClass('selected');
+  }
+
+  function keepInPlace($photo, change) {
+    const before = $photo.length ? $photo[0].getBoundingClientRect().top : null;
+
+    change();
+
+    if (null !== before) {
+      window.scrollBy(0, $photo[0].getBoundingClientRect().top - before);
+    }
+  }
+
+  function resizePanel() {
+    if (!$mosaic.hasClass('with-panel')) {
+      return;
+    }
+    if ('sticky' != $panel.css('position')) {
+      $panel.css('height', '');
+      $main.css('width', '');
+      return;
+    }
+
+    const bodyWidth = $body.width();
+    const bodyGap = parseFloat(getComputedStyle($body[0]).columnGap);
+    const photoGap = parseFloat(getComputedStyle($photos[0]).columnGap);
+    const photoWidth = $photos.children().first().outerWidth() + photoGap;
+    const panelWidth = Math.min(PANEL_MAX_WIDTH, bodyWidth * PANEL_RATIO);
+    const columns = Math.max(1, Math.floor((bodyWidth - bodyGap - panelWidth + photoGap) / photoWidth));
+
+    $main.css('width', columns * photoWidth - photoGap);
+
+    const top = $body[0].getBoundingClientRect().top;
+    const atRest = window.innerHeight - (top + window.pageYOffset) - PANEL_MARGIN;
+    const available = window.innerHeight - Math.max(PANEL_MARGIN, top) - PANEL_MARGIN;
+    const height = Math.max(atRest, Math.min(available, $main[0].offsetHeight));
+
+    $panel.css('height', Math.max(PANEL_MIN_HEIGHT, height));
   }
 
   function fillPanel(photo) {
@@ -409,6 +457,7 @@ $(function() {
         .replace('%.2f', (photo.filesize / 1024).toFixed(2));
     }
 
+    $panel.find('.album-mosaic-panel-content').scrollTop(0);
     $panel.find('.album-mosaic-panel-image img')
       .attr('src', derivativeUrl(photo, ['medium', 'small', 'xsmall', '2small', 'thumb', 'square']));
     $panel.find('.album-mosaic-panel-file').text(photo.file);
@@ -504,7 +553,9 @@ $(function() {
   });
 
   document.addEventListener('scroll', loadMorePhotos, true);
+  document.addEventListener('scroll', resizePanel, true);
   $(window).on('resize', loadMorePhotos);
+  $(window).on('resize', resizePanel);
 
   $photos.on('click', '.album-mosaic-photo', function(e) {
     if (e.ctrlKey || e.metaKey || e.shiftKey) {
@@ -516,7 +567,7 @@ $(function() {
 
   $panel.find('.album-mosaic-panel-close').on('click', function(e) {
     e.preventDefault();
-    closePanel();
+    keepInPlace($photos.find('.selected'), closePanel);
   });
 
   $crumbs.on('click', '.album-mosaic-path-toggle', function(e) {

@@ -288,7 +288,6 @@ const str_mosaic_manage_photos = "{'Manage album photos'|translate|escape:javasc
     </div>
 
     <div class="album-mosaic-panel">
-      <a class="album-mosaic-panel-close" href="#" title="{'Close'|translate}">&raquo;</a>
       <div class="album-mosaic-panel-content">
         <div class="album-mosaic-panel-preview">
           <div class="album-mosaic-panel-image"><img alt=""></div>
@@ -324,6 +323,7 @@ const str_mosaic_manage_photos = "{'Manage album photos'|translate|escape:javasc
         </div>
       </div>
       <div class="album-mosaic-panel-actions">
+        <a class="album-mosaic-panel-close" href="#" title="{'Close'|translate}">&raquo;</a>
         <a class="buttonLike album-mosaic-panel-edit" target="_blank"><i class="icon-pencil"></i> {'Edit photo'|translate}</a>
       </div>
     </div>
@@ -875,6 +875,10 @@ input[name="position"] {
   min-width: 0;
 }
 
+.album-mosaic.with-panel .album-mosaic-main {
+  flex: none;
+}
+
 .album-mosaic-albums {
   display: flex;
   flex-wrap: wrap;
@@ -1040,8 +1044,8 @@ input[name="position"] {
 }
 
 .album-mosaic-photo.selected {
-  outline: 3px solid #ffa646;
-  outline-offset: 1px;
+  outline: 4px solid #ffa646;
+  outline-offset: 2px;
 }
 
 .album-mosaic-loading {
@@ -1054,13 +1058,13 @@ input[name="position"] {
   display: none;
   position: sticky;
   top: 20px;
-  flex: 0 0 47%;
+  flex: 1 1 0;
+  flex-direction: column;
   min-width: 0;
-  max-width: 600px;
 }
 
 .album-mosaic.with-panel .album-mosaic-panel {
-  display: block;
+  display: flex;
 }
 
 .album-mosaic-panel.loading .album-mosaic-panel-content,
@@ -1075,7 +1079,6 @@ input[name="position"] {
   justify-content: center;
   width: 24px;
   height: 24px;
-  margin-bottom: 9px;
   border-radius: 4px;
   background: rgba(128, 128, 128, 0.15);
   color: inherit;
@@ -1087,8 +1090,13 @@ input[name="position"] {
 
 .album-mosaic-panel-content {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
+  align-content: flex-start;
   gap: 25px;
+  min-height: 0;
+  padding-right: 10px;
+  overflow-y: auto;
 }
 
 .album-mosaic-panel-preview {
@@ -1169,9 +1177,13 @@ input[name="position"] {
 
 .album-mosaic-panel-actions {
   display: flex;
-  justify-content: flex-end;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
   margin-top: 20px;
+  margin-right: -20px;
   padding-top: 14px;
+  padding-right: 20px;
   border-top: 1px solid rgba(128, 128, 128, 0.35);
 }
 
@@ -1189,7 +1201,10 @@ input[name="position"] {
     position: static;
     flex-basis: auto;
     width: 100%;
-    max-width: none;
+  }
+
+  .album-mosaic-panel-content {
+    overflow-y: visible;
   }
 }
 
