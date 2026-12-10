@@ -1167,12 +1167,13 @@ input[name="position"] {
 }
 
 .album-mosaic-tag {
-  padding: 2px 8px;
+  padding: 3px 7px;
   border-radius: 23px;
   background: #ffa646;
-  color: #493c21;
-  font-size: 10px;
-  font-weight: 700;
+  color: black;
+  font-size: 13px;
+  line-height: 18px;
+  text-shadow: 0 1px 0 rgba(0, 51, 83, 0.3);
 }
 
 .album-mosaic-panel-actions {
