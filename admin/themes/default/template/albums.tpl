@@ -277,7 +277,10 @@ const str_mosaic_manage_photos = "{'Manage album photos'|translate|escape:javasc
   <div class="album-mosaic-path">
     <a class="album-mosaic-back icon-left-open" href="#"></a>
     <div class="album-mosaic-crumbs"></div>
-    <a class="album-mosaic-edit icon-cog-alt" title="{'Edit album'|translate}"></a>
+    <div class="album-mosaic-path-menu album-mosaic-actions">
+      <a class="album-mosaic-path-toggle album-mosaic-edit icon-cog-alt" href="#"></a>
+      <div class="album-mosaic-path-dropdown dropdown"><div class="dropdown-content"></div></div>
+    </div>
   </div>
 
   <div class="album-mosaic-body">
@@ -812,10 +815,6 @@ input[name="position"] {
   white-space: nowrap;
 }
 
-.album-mosaic-path a.album-mosaic-crumb:hover {
-  text-decoration: underline;
-}
-
 .album-mosaic-path-menu {
   position: relative;
 }
@@ -843,6 +842,13 @@ input[name="position"] {
   color: white;
   font-size: 15px;
   text-overflow: ellipsis;
+}
+
+.album-mosaic-path-dropdown .dropdown-option.current,
+.album-mosaic-path-dropdown .dropdown-option.current:hover {
+  background: none;
+  opacity: 0.6;
+  cursor: default;
 }
 
 .album-mosaic-card-menu {

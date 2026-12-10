@@ -1,7 +1,6 @@
 $(function() {
   const VIEW_KEY = 'pwg_albums_view';
   const PHOTOS_PER_PAGE = 100;
-  const MAX_CRUMBS = 4;
   const PANEL_MARGIN = 20;
   const PANEL_MIN_HEIGHT = 300;
   const PANEL_MAX_WIDTH = 600;
@@ -187,46 +186,43 @@ $(function() {
     const atRoot = ROOT == album.id;
     const path = [];
     for (let id = album.id; null !== id; id = albums[id].parent) {
-      path.unshift(id);
+      path.push(id);
     }
-    const hidden = path.length > MAX_CRUMBS ? path.slice(1, -2) : [];
 
     $mosaic.find('.album-mosaic-back')
       .toggleClass('notClickable', atRoot)
       .attr('href', atRoot ? '#' : albumHash(album.parent));
-    $mosaic.find('.album-mosaic-edit')
-      .attr('href', 'admin.php?page=album-' + album.id)
-      .toggle(!atRoot);
+    const $actions = $mosaic.find('.album-mosaic-actions').toggle(!atRoot).find('.dropdown-content').empty();
+    appendOptions($actions, [
+      album.nbImages ? manageOption(album) : null,
+      editOption(album),
+      visitOption(album),
+    ]);
+    $actions.find('a').attr('target', '_blank');
 
     $crumbs.empty();
-    path.forEach(function(id) {
-      const isCurrent = album.id == id;
-
-      if (hidden.includes(id)) {
-        if (hidden[0] == id) {
-          $crumbs.append(buildPathMenu(hidden), '<span class="album-mosaic-separator">/</span>');
-        }
-        return;
-      }
-
-      $(isCurrent ? '<span>' : '<a>')
-        .addClass('album-mosaic-crumb')
-        .attr({href: isCurrent ? null : albumHash(id), title: albums[id].name})
-        .text(albums[id].name)
-        .appendTo($crumbs);
-
-      if (!isCurrent) {
-        $crumbs.append('<span class="album-mosaic-separator">/</span>');
-      }
-    });
+    if (!atRoot) {
+      $crumbs.append(buildPathMenu(path), '<span class="album-mosaic-separator">/</span>');
+    }
+    $('<span class="album-mosaic-crumb">').attr('title', album.name).text(album.name).appendTo($crumbs);
   }
 
   function buildPathMenu(ids) {
     const $content = $('<div class="dropdown-content">');
 
     ids.forEach(function(id) {
-      $('<a class="dropdown-option icon-folder-open">')
-        .attr({href: albumHash(id), title: albums[id].name})
+      const isCurrent = current == id;
+      let icon = 'icon-folder-open';
+      if (isCurrent) {
+        icon = 'icon-ok-circled';
+      } else if (ROOT == id) {
+        icon = 'icon-home';
+      }
+
+      $(isCurrent ? '<span>' : '<a>')
+        .addClass('dropdown-option ' + icon)
+        .toggleClass('current', isCurrent)
+        .attr({href: isCurrent ? null : albumHash(id), title: albums[id].name})
         .text(' ' + albums[id].name)
         .appendTo($content);
     });
@@ -267,20 +263,41 @@ $(function() {
 
   function buildCardMenu(album) {
     const $content = $('<div class="dropdown-content">');
-    const items = [
-      {icon: 'icon-add-album', label: str_add_album, action: 'add'},
-      {icon: 'icon-pencil', label: str_edit_album, href: 'admin.php?page=album-' + album.id},
-      {icon: 'icon-plus-circled', label: str_add_photo, href: 'admin.php?page=photos_add&album=' + album.id},
-      {icon: 'icon-th', label: str_mosaic_manage_photos, href: 'admin.php?page=batch_manager&filter=album-' + album.id},
-      {icon: 'icon-eye', label: str_visit_gallery, href: 'index.php?/category/' + album.id, disabled: album.hasNotAccess},
-      {icon: 'icon-trash', label: str_delete_album, action: 'delete'},
-    ];
 
     $('<div class="people-dropdown-header">')
       .append($('<b>').text(album.name), $('<i>').text(x_nb_images.replace('%d', album.nbImages)))
       .appendTo($content);
 
+    appendOptions($content, [
+      {icon: 'icon-add-album', label: str_add_album, action: 'add'},
+      editOption(album),
+      {icon: 'icon-plus-circled', label: str_add_photo, href: 'admin.php?page=photos_add&album=' + album.id},
+      manageOption(album),
+      visitOption(album),
+      {icon: 'icon-trash', label: str_delete_album, action: 'delete'},
+    ]);
+
+    return $('<div class="album-mosaic-card-menu dropdown">').append($content);
+  }
+
+  function editOption(album) {
+    return {icon: 'icon-pencil', label: str_edit_album, href: 'admin.php?page=album-' + album.id};
+  }
+
+  function manageOption(album) {
+    return {icon: 'icon-th', label: str_mosaic_manage_photos, href: 'admin.php?page=batch_manager&filter=album-' + album.id};
+  }
+
+  function visitOption(album) {
+    return {icon: 'icon-eye', label: str_visit_gallery, href: 'index.php?/category/' + album.id, disabled: album.hasNotAccess};
+  }
+
+  function appendOptions($content, items) {
     items.forEach(function(item) {
+      if (!item) {
+        return;
+      }
+
       $('<a class="dropdown-option">')
         .addClass(item.icon)
         .attr({href: item.href || '#', 'data-action': item.action || null})
@@ -288,12 +305,10 @@ $(function() {
         .text(' ' + item.label)
         .appendTo($content);
     });
-
-    return $('<div class="album-mosaic-card-menu dropdown">').append($content);
   }
 
   function closeMenus() {
-    $crumbs.find('.album-mosaic-path-menu').removeClass('open');
+    $mosaic.find('.album-mosaic-path-menu').removeClass('open');
     $albums.find('.album-mosaic-card-menu').remove();
     $albums.find('.menu-open').removeClass('menu-open');
   }
@@ -570,7 +585,7 @@ $(function() {
     keepInPlace($photos.find('.selected'), closePanel);
   });
 
-  $crumbs.on('click', '.album-mosaic-path-toggle', function(e) {
+  $mosaic.on('click', '.album-mosaic-path-toggle', function(e) {
     const $menu = $(this).closest('.album-mosaic-path-menu');
     const wasOpen = $menu.hasClass('open');
 
