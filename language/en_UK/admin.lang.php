@@ -1495,5 +1495,6 @@ $lang['Visible in the gallery'] = 'Visible in the gallery';
 $lang['Not visible in the gallery'] = 'Not visible in the gallery';
 $lang['Make visible'] = 'Make visible';
 $lang['Make invisible'] = 'Make invisible';
+$lang['Mosaic view'] = 'Mosaic view';
 
 // Leave this line empty

@@ -155,7 +155,7 @@ const str_mosaic_manage_photos = "{'Manage album photos'|translate|escape:javasc
     </div>
   </div>
   <div class="UserViewSelector album-view-selector">
-    <input type="radio" name="albums_view" class="switchLayout" id="albumsViewList" value="list" checked><label for="albumsViewList"><span class="icon-th-list firstIcon tiptip" title="{'Line View'|translate}"></span></label><input type="radio" name="albums_view" class="switchLayout" id="albumsViewMosaic" value="mosaic"><label for="albumsViewMosaic"><span class="icon-th-large lastIcon tiptip" title="{'Tile View'|translate}"></span></label>
+    <input type="radio" name="albums_view" class="switchLayout" id="albumsViewList" value="list" checked><label for="albumsViewList"><span class="icon-th-list firstIcon tiptip" title="{'Line View'|translate}"></span></label><input type="radio" name="albums_view" class="switchLayout" id="albumsViewMosaic" value="mosaic"><label for="albumsViewMosaic"><span class="icon-th-large lastIcon tiptip" title="{'Mosaic view'|translate}"></span></label>
   </div>
 </div>
 
@@ -324,7 +324,7 @@ const str_mosaic_manage_photos = "{'Manage album photos'|translate|escape:javasc
         </div>
       </div>
       <div class="album-mosaic-panel-actions">
-        <a class="buttonLike album-mosaic-panel-edit"><i class="icon-pencil"></i> {'Edit photo'|translate}</a>
+        <a class="buttonLike album-mosaic-panel-edit" target="_blank"><i class="icon-pencil"></i> {'Edit photo'|translate}</a>
       </div>
     </div>
   </div>
@@ -713,6 +713,17 @@ input[name="position"] {
   }
 }
 
+.move-cat-container .node-icon.node-thumb {
+  width: 23px;
+  height: 23px;
+  margin-right: 10px;
+  overflow: hidden;
+}
+
+.move-cat-container .node-icon.node-thumb::before {
+  visibility: hidden;
+}
+
 .album-view-selector {
   display: flex;
   margin-left: 15px;
@@ -931,6 +942,7 @@ input[name="position"] {
 }
 
 .album-mosaic-thumb {
+  position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -938,9 +950,22 @@ input[name="position"] {
   box-sizing: border-box;
   width: 81px;
   height: 81px;
-  border: 2px solid currentColor;
+  overflow: hidden;
   border-radius: 50%;
   font-size: 28px;
+}
+
+.album-mosaic-thumb.has-image {
+  border: 2px solid currentColor;
+}
+
+.album-mosaic-thumb img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .album-mosaic-name {

@@ -631,6 +631,30 @@ function ws_addDefaultMethods( $arr )
     );
 
   $service->addMethod(
+      'pwg.categories.getAdminImages',
+      'ws_categories_getAdminImages',
+      array(
+        'cat_id' => array(
+          'type' => WS_TYPE_ID
+        ),
+        'per_page' => array(
+          'default' => 100,
+          'maxValue' => $conf['ws_max_images_per_page'],
+          'type' => WS_TYPE_INT|WS_TYPE_POSITIVE
+        ),
+        'page' => array(
+          'default' => 0,
+          'type' => WS_TYPE_INT|WS_TYPE_POSITIVE
+        ),
+        ),
+      'Returns the photos of an album, without permission check.',
+      $ws_functions_root . 'pwg.categories.php',
+      array(
+        'admin_only' => true,
+        )
+    );
+
+  $service->addMethod(
       'pwg.categories.add',
       'ws_categories_add',
       array(
@@ -679,6 +703,25 @@ function ws_addDefaultMethods( $arr )
 <br>Set parent as 0 to move to gallery root. Only virtual categories can be moved.',
       $ws_functions_root . 'pwg.categories.php',
       array('admin_only'=>true, 'post_only'=>true)
+    );
+
+  $service->addMethod(
+      'pwg.categories.getRepresentative',
+      'ws_categories_getRepresentative',
+      array(
+        'category_id' =>  array(
+          'flags' => WS_PARAM_FORCE_ARRAY,
+          'type' => WS_TYPE_ID
+        ),
+        'thumbnail_size' => array(
+          'default' => IMG_SQUARE,
+          'info' => implode(',', array_keys(ImageStdParams::get_defined_type_map()))),
+        ),
+      'Returns the representative photo of albums, without permission check.',
+      $ws_functions_root . 'pwg.categories.php',
+      array(
+        'admin_only' => true,
+        )
     );
 
   $service->addMethod(

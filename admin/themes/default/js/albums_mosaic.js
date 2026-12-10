@@ -111,6 +111,19 @@ $(function() {
     albums[current].children.forEach(function(id) {
       $albums.append(buildCard(albums[id]));
     });
+    applyThumbs();
+    albums[current].children.forEach(queueRepresentative);
+  }
+
+  function applyThumbs() {
+    $albums.find('.album-mosaic-card').each(function() {
+      const $thumb = $(this).find('.album-mosaic-thumb');
+      const url = representative_urls[$(this).attr('data-id')];
+
+      if (url && !$thumb.hasClass('has-image')) {
+        $thumb.addClass('has-image').append($('<img alt="" loading="lazy">').attr('src', url));
+      }
+    });
   }
 
   function addAlbum(id, params) {
@@ -298,7 +311,7 @@ $(function() {
     state.busy = true;
 
     $.ajax({
-      url: 'ws.php?format=json&method=pwg.categories.getImages',
+      url: 'ws.php?format=json&method=pwg.categories.getAdminImages',
       type: 'GET',
       dataType: 'json',
       data: {cat_id: current, per_page: PHOTOS_PER_PAGE, page: state.page},
@@ -474,6 +487,12 @@ $(function() {
   $('#cat_search_input').on('input', function() {
     if ('mosaic' == view) {
       refreshVisibility();
+    }
+  });
+
+  $(document).on('representatives_loaded', function() {
+    if ('mosaic' == view) {
+      applyThumbs();
     }
   });
 

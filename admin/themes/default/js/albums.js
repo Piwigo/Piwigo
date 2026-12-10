@@ -422,6 +422,7 @@ function createAlbumNode(node, li) {
   var colors = ["icon-red", "icon-blue", "icon-yellow", "icon-purple", "icon-green"];
   var colorId = Number(node.id)%5;
   cont.find("span.icon-folder-open, span.icon-sitemap").addClass(colors[colorId]).addClass("node-icon");
+  showRepresentative(cont, node.id);
 
   cont.find(".move-cat-title-container").after(
     "<div class='badge-container'>" 
@@ -928,4 +929,64 @@ function openNodeOnDemand(node) {
       $(".RenameAlbumSubmit").data("cat_id", $(this).attr('data-id'));
     });
   }
+}
+
+/*----------------
+Representatives
+----------------*/
+
+const representative_urls = {};
+const representative_asked = {};
+let representative_queue = [];
+let representative_timer;
+
+function showRepresentative(cont, cat_id) {
+  if (!representative_urls[cat_id]) {
+    queueRepresentative(cat_id);
+    return;
+  }
+
+  cont.find(".node-icon").addClass("node-thumb").css({
+    "background-image": 'url("' + representative_urls[cat_id].replace(/"/g, "%22") + '")',
+    "background-size": "cover",
+    "background-position": "center",
+  });
+}
+
+function queueRepresentative(cat_id) {
+  if (representative_asked[cat_id]) {
+    return;
+  }
+  representative_asked[cat_id] = true;
+  representative_queue.push(cat_id);
+
+  clearTimeout(representative_timer);
+  representative_timer = setTimeout(loadRepresentatives, 50);
+}
+
+function loadRepresentatives() {
+  const cat_ids = representative_queue.splice(0, 500);
+  if (representative_queue.length) {
+    representative_timer = setTimeout(loadRepresentatives, 50);
+  }
+
+  $.ajax({
+    url: "ws.php?format=json&method=pwg.categories.getRepresentative",
+    type: "POST",
+    dataType: "json",
+    data: {
+      category_id: cat_ids,
+    },
+    success: function (response) {
+      if (response.stat != "ok") {
+        return;
+      }
+
+      response.result.representatives.forEach((representative) => {
+        representative_urls[representative.category_id] = representative.tn_url;
+        showRepresentative($("#cat-" + representative.category_id), representative.category_id);
+      });
+      $(document).trigger("representatives_loaded");
+    }
+  });
 }

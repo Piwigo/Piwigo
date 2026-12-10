@@ -741,6 +741,89 @@ SELECT
 
 /**
  * API method
+ * Returns the photos of an album, without permission check
+ * @param mixed[] $params
+ *    @option int cat_id
+ *    @option int per_page
+ *    @option int page
+ */
+function ws_categories_getAdminImages($params, &$service)
+{
+  global $conf;
+
+  if (!is_admin())
+  {
+    return new PwgError(401, 'Access denied');
+  }
+
+  $query = '
+SELECT
+    id,
+    image_order
+  FROM '. CATEGORIES_TABLE .'
+  WHERE id = '. $params['cat_id'] .'
+;';
+  $categories = query2array($query);
+  if (count($categories) == 0)
+  {
+    return new PwgError(404, 'cat_id {'. $params['cat_id'] .'} not found');
+  }
+
+  $order_by = $conf['order_by'];
+  if (!empty($categories[0]['image_order']))
+  {
+    $order_by = 'ORDER BY '. $categories[0]['image_order'];
+  }
+
+  $query = '
+SELECT SQL_CALC_FOUND_ROWS
+    i.*
+  FROM '. IMAGES_TABLE .' AS i
+    INNER JOIN '. IMAGE_CATEGORY_TABLE .' AS ic ON ic.image_id = i.id
+  WHERE ic.category_id = '. $params['cat_id'] .'
+  '. $order_by .'
+  LIMIT '. $params['per_page'] .'
+  OFFSET '. ($params['per_page'] * $params['page']) .'
+;';
+  $result = pwg_query($query);
+
+  list($total_images) = pwg_db_fetch_row(pwg_query('SELECT FOUND_ROWS()'));
+
+  $images = array();
+  while ($row = pwg_db_fetch_assoc($result))
+  {
+    $image = array(
+      'id' => $row['id'],
+      'file' => $row['file'],
+      'name' => strip_tags(trigger_change('render_element_name', $row['name'], __FUNCTION__) ?? ''),
+      'width' => $row['width'],
+      'height' => $row['height'],
+      'date_creation' => $row['date_creation'],
+      'date_available' => $row['date_available'],
+      );
+
+    $images[] = array_merge($image, ws_std_get_urls($row));
+  }
+
+  return array(
+    'paging' => new PwgNamedStruct(
+      array(
+        'page' => $params['page'],
+        'per_page' => $params['per_page'],
+        'count' => count($images),
+        'total_count' => $total_images,
+        )
+      ),
+    'images' => new PwgNamedArray(
+      $images,
+      'image',
+      ws_std_get_image_xml_attributes()
+      )
+    );
+}
+
+/**
+ * API method
  * Adds a category
  * @param mixed[] $params
  *    @option string name
@@ -979,6 +1062,60 @@ UPDATE '.CATEGORIES_TABLE.'
   }
 
   pwg_activity('album', $params['category_id'], 'edit', array('fields' => implode(',', array_keys($update))));
+}
+
+/**
+ * API method
+ * Returns the representative photo of albums, without permission check
+ * @param mixed[] $params
+ *    @option int[] category_id
+ *    @option string thumbnail_size
+ */
+function ws_categories_getRepresentative($params, &$service)
+{
+  if (!is_admin())
+  {
+    return new PwgError(401, 'Access denied');
+  }
+
+  if (!in_array($params['thumbnail_size'], array_keys(ImageStdParams::get_defined_type_map())))
+  {
+    return new PwgError(WS_ERR_INVALID_PARAM, "Invalid thumbnail_size");
+  }
+
+  $query = '
+SELECT
+    c.id AS category_id,
+    i.id,
+    i.path,
+    i.file,
+    i.representative_ext,
+    i.width,
+    i.height,
+    i.rotation
+  FROM '. CATEGORIES_TABLE .' AS c
+    INNER JOIN '. IMAGES_TABLE .' AS i ON i.id = c.representative_picture_id
+  WHERE c.id IN ('. implode(',', $params['category_id']) .')
+;';
+  $result = pwg_query($query);
+
+  $representatives = array();
+  while ($row = pwg_db_fetch_assoc($result))
+  {
+    $representatives[] = array(
+      'category_id' => $row['category_id'],
+      'image_id' => $row['id'],
+      'tn_url' => DerivativeImage::url($params['thumbnail_size'], $row),
+      );
+  }
+
+  return array(
+    'representatives' => new PwgNamedArray(
+      $representatives,
+      'representative',
+      array('category_id', 'image_id')
+      )
+    );
 }
 
 /**
