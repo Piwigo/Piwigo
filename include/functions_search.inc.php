@@ -2143,6 +2143,7 @@ function split_allwords($raw_allwords)
         )
       )
     );
+    $words = array_values($words);
   }
 
   return $words;
