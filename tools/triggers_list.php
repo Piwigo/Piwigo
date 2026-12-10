@@ -272,6 +272,12 @@ array(
   'files' => array('include\functions.inc.php (get_pwg_themes)'),
 ),
 array(
+  'name' => 'get_search_allwords_fields',
+  'type' => 'trigger_change',
+  'vars' => array('array', 'fields'),
+  'files' => array('include\functions_search.inc.php (get_search_allwords_extra_fields)'),
+),
+array(
   'name' => 'get_setup_steps',
   'type' => 'trigger_change',
   'vars' => array('array', 'steps'),

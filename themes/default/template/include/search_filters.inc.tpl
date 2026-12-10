@@ -272,6 +272,14 @@ const prefix_icon = 'gallery-icon-';
           <input type="checkbox" id="cat-desc" name="cat-desc">
           <label for="cat-desc">{'Album description'|@translate}</label>
         </div>
+{if !empty($SEARCH_ALLWORDS_EXTRA_FIELDS)}
+  {foreach from=$SEARCH_ALLWORDS_EXTRA_FIELDS key=extra_field item=extra_field_label}
+        <div>
+          <input type="checkbox" id="{$extra_field}" name="{$extra_field}">
+          <label for="{$extra_field}">{$extra_field_label}</label>
+        </div>
+  {/foreach}
+{/if}
       </div>
       <div class="filter-validate">
         <i class="loading gallery-icon-spin6 animate-spin"></i>

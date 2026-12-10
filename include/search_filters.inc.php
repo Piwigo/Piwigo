@@ -36,6 +36,8 @@ if ('search' == $page['section'] and isset($page['search_details']))
 
   include_once(PHPWG_ROOT_PATH.'include/functions_search.inc.php');
 
+  $template->assign('SEARCH_ALLWORDS_EXTRA_FIELDS', get_search_allwords_extra_fields());
+
   $my_search = get_search_array($page['search']);
 
   $page['search_details']['forbidden'] = get_sql_condition_FandF(

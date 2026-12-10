@@ -109,6 +109,43 @@ function get_search_array($search_id)
 }
 
 /**
+ * Returns the columns of the images table added by plugins to the search by
+ * words, with their label.
+ *
+ * @since 17
+ *
+ * @return array column => label
+ */
+function get_search_allwords_extra_fields()
+{
+  $extra_fields = array();
+  foreach (trigger_change('get_search_allwords_fields', array()) as $column => $label)
+  {
+    if (preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $column))
+    {
+      $extra_fields[$column] = $label;
+    }
+  }
+
+  return $extra_fields;
+}
+
+/**
+ * Returns the fields available in the search by words.
+ *
+ * @since 17
+ *
+ * @return string[]
+ */
+function get_search_allwords_fields()
+{
+  return array_merge(
+    array('file', 'name', 'comment', 'tags', 'author', 'cat-title', 'cat-desc'),
+    array_keys(get_search_allwords_extra_fields())
+  );
+}
+
+/**
  * Returns the list of items corresponding to the advanced search array.
  *
  * @param array $search
@@ -169,7 +206,7 @@ function get_regular_search_results($search, $images_where='')
     $has_filters_filled = true;
 
     // 1) we search in regular fields (ie, the ones in the piwigo_images table)
-    $fields = array('file', 'name', 'comment', 'author');
+    $fields = array_merge(array('file', 'name', 'comment', 'author'), array_keys(get_search_allwords_extra_fields()));
 
     if (isset($search['fields']['allwords']['fields']) and count($search['fields']['allwords']['fields']) > 0)
     {
