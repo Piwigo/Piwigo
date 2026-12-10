@@ -860,6 +860,11 @@ input[name="position"] {
   transform: translateX(50%);
 }
 
+.album-mosaic-menu-separator {
+  margin: 5px 0;
+  border-top: solid 1px #ffffff3d;
+}
+
 .album-mosaic-card-menu.align-right {
   right: 0;
   transform: none;

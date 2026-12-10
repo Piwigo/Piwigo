@@ -276,16 +276,12 @@ $(function() {
   function buildCardMenu(album) {
     const $content = $('<div class="dropdown-content">');
 
-    $('<div class="people-dropdown-header">')
-      .append($('<b>').text(album.name), $('<i>').text(x_nb_images.replace('%d', album.nbImages)))
-      .appendTo($content);
-
     appendOptions($content, [
-      {icon: 'icon-add-album', label: str_add_album, action: 'add'},
       editOption(album),
       {icon: 'icon-plus-circled', label: str_add_photo, href: 'admin.php?page=photos_add&album=' + album.id},
       manageOption(album),
       visitOption(album),
+      {separator: true},
       {icon: 'icon-trash', label: str_delete_album, action: 'delete'},
     ]);
 
@@ -307,6 +303,10 @@ $(function() {
   function appendOptions($content, items) {
     items.forEach(function(item) {
       if (!item) {
+        return;
+      }
+      if (item.separator) {
+        $('<div class="album-mosaic-menu-separator">').appendTo($content);
         return;
       }
 
@@ -721,12 +721,9 @@ $(function() {
     const id = $(this).closest('.album-mosaic-card').attr('data-id');
 
     e.preventDefault();
-    loadTreePath(id);
 
-    if ('add' == $(this).attr('data-action')) {
-      openAddAlbumPopIn(id);
-      $('.AddAlbumSubmit').data('a-parent', id);
-    } else {
+    if ('delete' == $(this).attr('data-action')) {
+      loadTreePath(id);
       triggerDeleteAlbum(id);
     }
   });
