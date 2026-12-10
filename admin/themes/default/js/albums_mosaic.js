@@ -597,6 +597,78 @@ $(function() {
     openPhoto($(this).attr('data-id'));
   });
 
+  // once the panel is open, the arrows go to the previous/next photo
+  // (left/right) or to the photo above/below (up/down)
+  $(document).on('keydown', function(e) {
+    if ('mosaic' != view || !$mosaic.hasClass('with-panel')) {
+      return;
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
+      return;
+    }
+    if (-1 == ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key)) {
+      return;
+    }
+    // keep the arrows for text fields and for the popins of the album manager
+    if ($(e.target).is('input, textarea, select') || e.target.isContentEditable) {
+      return;
+    }
+    if ($('.AddAlbumPopIn, .DeleteAlbumPopIn, .RenameAlbumPopIn, .cat-move-order-popin').is(':visible')) {
+      return;
+    }
+
+    const $all = $photos.children('.album-mosaic-photo');
+    const index = $all.index($all.filter('.selected'));
+    if (-1 == index) {
+      return;
+    }
+
+    // no photo in that direction: the arrow keeps its default effect (page scroll)
+    const target = targetPhotoIndex(e.key, index, $all);
+    if (null === target || target == index) {
+      return;
+    }
+
+    e.preventDefault();
+
+    const $target = $all.eq(target);
+    openPhoto($target.attr('data-id'));
+    $target[0].scrollIntoView({block: 'nearest'});
+  });
+
+  function targetPhotoIndex(key, index, $all) {
+    const last = $all.length - 1;
+    const columns = photoColumns($all);
+
+    switch (key) {
+      case 'ArrowLeft':
+        return Math.max(0, index - 1);
+      case 'ArrowRight':
+        return Math.min(last, index + 1);
+      case 'ArrowUp':
+        return index - columns >= 0 ? index - columns : index;
+      case 'ArrowDown':
+        // last row incomplete: go to the last photo
+        if (Math.floor(index / columns) < Math.floor(last / columns)) {
+          return Math.min(last, index + columns);
+        }
+        return index;
+    }
+    return null;
+  }
+
+  // number of photos per row, read from the layout (it depends on the panel width)
+  function photoColumns($all) {
+    const top = $all[0].offsetTop;
+    let columns = 1;
+
+    while (columns < $all.length && top == $all[columns].offsetTop) {
+      columns++;
+    }
+
+    return columns;
+  }
+
   $panel.find('.album-mosaic-panel-close').on('click', function(e) {
     e.preventDefault();
     keepInPlace($photos.find('.selected'), closePanel);

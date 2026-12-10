@@ -1037,6 +1037,7 @@ input[name="position"] {
   display: block;
   width: 93px;
   height: 93px;
+  scroll-margin: 20px;
   overflow: hidden;
   border-radius: 7px;
   background: rgba(128, 128, 128, 0.2);
