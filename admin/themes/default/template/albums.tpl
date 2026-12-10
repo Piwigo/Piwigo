@@ -293,7 +293,7 @@ const str_mosaic_manage_photos = "{'Manage album photos'|translate|escape:javasc
     <div class="album-mosaic-panel">
       <div class="album-mosaic-panel-content">
         <div class="album-mosaic-panel-preview">
-          <div class="album-mosaic-panel-image"><img alt=""></div>
+          <div class="album-mosaic-panel-image"><img alt=""><span class="album-mosaic-panel-spinner icon-spin6 animate-spin"></span></div>
           <p class="album-mosaic-panel-file"></p>
           <p class="album-mosaic-panel-posted"></p>
           <p class="album-mosaic-panel-size"></p>
@@ -1078,6 +1078,11 @@ input[name="position"] {
   visibility: hidden;
 }
 
+/* the image box stays visible while loading, to show the spinner */
+.album-mosaic-panel.loading .album-mosaic-panel-image {
+  visibility: visible;
+}
+
 .album-mosaic-panel-close,
 .album-mosaic-panel-close:hover {
   display: inline-flex;
@@ -1124,6 +1129,20 @@ input[name="position"] {
 .album-mosaic-panel-image img {
   max-width: 100%;
   max-height: 100%;
+}
+
+.album-mosaic-panel-spinner {
+  display: none;
+  color: #bbb;
+  font-size: 32px;
+}
+
+.album-mosaic-panel-image.loading img {
+  display: none;
+}
+
+.album-mosaic-panel-image.loading .album-mosaic-panel-spinner {
+  display: block;
 }
 
 .album-mosaic-panel-preview p {

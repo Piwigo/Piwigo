@@ -16,6 +16,8 @@ $(function() {
   const $body = $mosaic.find('.album-mosaic-body');
   const $main = $mosaic.find('.album-mosaic-main');
   const $panel = $mosaic.find('.album-mosaic-panel');
+  const $panelImage = $panel.find('.album-mosaic-panel-image');
+  const $panelImg = $panelImage.find('img');
   const $crumbs = $mosaic.find('.album-mosaic-crumbs');
 
   const albums = {};
@@ -26,6 +28,12 @@ $(function() {
   let photos = {};
   let photosToken = 0;
   let panelToken = 0;
+
+  // the spinner stays until the new image is displayed (or has failed). If
+  // the src changes before the end, the previous load is aborted without event.
+  $panelImg.on('load error', function() {
+    $panelImage.removeClass('loading');
+  });
 
   albums[ROOT] = {id: ROOT, name: str_root, parent: null, children: []};
   indexAlbums(data, ROOT);
@@ -391,6 +399,7 @@ $(function() {
       $photo.addClass('selected');
       $mosaic.addClass('with-panel');
       $panel.addClass('loading');
+      $panelImage.addClass('loading');
       resizePanel();
     });
 
@@ -473,8 +482,7 @@ $(function() {
     }
 
     $panel.find('.album-mosaic-panel-content').scrollTop(0);
-    $panel.find('.album-mosaic-panel-image img')
-      .attr('src', derivativeUrl(photo, ['medium', 'small', 'xsmall', '2small', 'thumb', 'square']));
+    showPanelImage(derivativeUrl(photo, ['medium', 'small', 'xsmall', '2small', 'thumb', 'square']));
     $panel.find('.album-mosaic-panel-file').text(photo.file);
     $panel.find('.album-mosaic-panel-posted').text(posted ? str_mosaic_posted_on + ' ' + posted : '');
     $panel.find('.album-mosaic-panel-size').text(size);
@@ -495,6 +503,15 @@ $(function() {
       return $('<span class="album-mosaic-tag">').text(tag.name);
     });
     setInfo('tags', $tags);
+  }
+
+  function showPanelImage(url) {
+    $panelImg.attr('src', url);
+
+    // same src as before (load event not fired again) or no image at all
+    if ('' == url || ($panelImg[0].complete && $panelImg[0].naturalWidth > 0)) {
+      $panelImage.removeClass('loading');
+    }
   }
 
   function setInfo(name, value) {
