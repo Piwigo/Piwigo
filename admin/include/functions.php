@@ -2299,43 +2299,40 @@ UPDATE '.USER_CACHE_TABLE.'
  */
 function create_table_add_character_set($query)
 {
-  defined('DB_CHARSET') or fatal_error('create_table_add_character_set DB_CHARSET undefined');
-  if ('DB_CHARSET'!='')
+  // DB_CHARSET 'utf8' from old database.inc.php is read as utf8mb4, and the
+  // collation is aligned on core tables
+  $charset_collate = " DEFAULT CHARACTER SET ".pwg_db_get_charset();
+  $collation = pwg_db_get_collation();
+  if (!empty($collation))
   {
-    if ( version_compare(pwg_get_db_version(), '4.1.0', '<') )
+    $charset_collate .= " COLLATE ".$collation;
+  }
+
+  if ( is_array($query) )
+  {
+    foreach( $query as $id=>$q)
     {
-      return $query;
-    }
-    $charset_collate = " DEFAULT CHARACTER SET ".DB_CHARSET;
-    if (DB_COLLATE!='')
-    {
-      $charset_collate .= " COLLATE ".DB_COLLATE;
-    }
-    if ( is_array($query) )
-    {
-      foreach( $query as $id=>$q)
+      $q=trim($q);
+      $q=trim($q, ';');
+      if (preg_match('/^CREATE\s+TABLE/i',$q))
       {
-        $q=trim($q);
-        $q=trim($q, ';');
-        if (preg_match('/^CREATE\s+TABLE/i',$q))
-        {
-          $q.=$charset_collate;
-        }
-        $q .= ';';
-        $query[$id] = $q;
+        $q.=$charset_collate;
       }
-    }
-    else
-    {
-      $query=trim($query);
-      $query=trim($query, ';');
-      if (preg_match('/^CREATE\s+TABLE/i',$query))
-      {
-        $query.=$charset_collate;
-      }
-      $query .= ';';
+      $q .= ';';
+      $query[$id] = $q;
     }
   }
+  else
+  {
+    $query=trim($query);
+    $query=trim($query, ';');
+    if (preg_match('/^CREATE\s+TABLE/i',$query))
+    {
+      $query.=$charset_collate;
+    }
+    $query .= ';';
+  }
+
   return $query;
 }
 

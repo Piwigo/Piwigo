@@ -11,7 +11,10 @@
  */
 
 define('DB_ENGINE', 'MySQL');
-define('REQUIRED_MYSQL_VERSION', '5.0.0');
+// utf8mb4 with InnoDB needs ROW_FORMAT=DYNAMIC and large index prefixes
+// (3072 bytes), enabled by default since MySQL 5.7.7 / MariaDB 10.2.2
+define('REQUIRED_MYSQL_VERSION', '5.7.7');
+define('REQUIRED_MARIADB_VERSION', '10.2.2');
 
 define('DB_REGEX_OPERATOR', 'REGEXP');
 define('DB_RANDOM_FUNCTION', 'RAND');
@@ -74,33 +77,149 @@ function pwg_db_connect($host, $user, $password, $database)
 }
 
 /**
- * Set charset for database connection.
+ * Returns the character set to use for the database connection and for
+ * new tables.
+ *
+ * Existing local/config/database.inc.php files define DB_CHARSET as 'utf8'
+ * (an alias of utf8mb3, no emoji). We read it as utf8mb4 instead of
+ * rewriting the file during the upgrade.
+ *
+ * @since 17
+ * @return string
  */
-function pwg_db_check_charset() 
+function pwg_db_get_charset()
 {
-  global $mysqli;
-
-  $db_charset = 'utf8';
-  if (defined('DB_CHARSET') and DB_CHARSET != '')
+  if (!defined('DB_CHARSET') or in_array(strtolower(DB_CHARSET), array('', 'utf8', 'utf8mb3')))
   {
-    $db_charset = DB_CHARSET;
+    return 'utf8mb4';
   }
-  $mysqli->set_charset($db_charset);
+
+  return DB_CHARSET;
 }
 
 /**
- * Check MySQL version. Can call fatal_error().
+ * Returns the best utf8mb4 collation available on the server.
+ *
+ * utf8mb4_general_ci and utf8mb4_unicode_ci give the same weight to every
+ * supplementary character: all emojis would compare as equal.
+ * utf8mb4_unicode_520_ci gives them distinct weights and exists on both
+ * MySQL and MariaDB.
+ *
+ * @since 17
+ * @return string|null
+ */
+function pwg_db_get_best_collation()
+{
+  foreach (array('utf8mb4_unicode_520_ci', 'utf8mb4_unicode_ci') as $candidate)
+  {
+    if (pwg_db_num_rows(pwg_query('SHOW COLLATION LIKE \''.$candidate.'\';')) > 0)
+    {
+      return $candidate;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Returns the collation to use for new tables (plugins).
+ *
+ * DB_COLLATE when it is set, otherwise the collation of the core config
+ * table, so that tables created by plugins match the core tables (joins on
+ * text columns with different collations fail with "Illegal mix of
+ * collations").
+ *
+ * @since 17
+ * @return string|null
+ */
+function pwg_db_get_collation()
+{
+  global $prefixeTable;
+  static $collation = false;
+
+  if (false !== $collation)
+  {
+    return $collation;
+  }
+
+  $collation = null;
+
+  if (defined('DB_COLLATE') and 0 === strpos(DB_COLLATE, 'utf8mb4_'))
+  {
+    $collation = DB_COLLATE;
+    return $collation;
+  }
+
+  $query = '
+SELECT TABLE_COLLATION
+  FROM information_schema.TABLES
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = \''.pwg_db_real_escape_string($prefixeTable.'config').'\'
+;';
+  $result = pwg_query($query);
+  if ($row = pwg_db_fetch_row($result) and 0 === strpos((string)$row[0], 'utf8mb4_'))
+  {
+    $collation = $row[0];
+  }
+
+  return $collation;
+}
+
+/**
+ * Set charset for database connection.
+ */
+function pwg_db_check_charset()
+{
+  global $mysqli;
+
+  $mysqli->set_charset(pwg_db_get_charset());
+}
+
+/**
+ * Returns the required version of the database server, or null when the
+ * server is recent enough.
+ *
+ * @since 17
+ * @return array|null array('engine' => 'MySQL'|'MariaDB', 'required' => '5.7.7')
+ */
+function pwg_db_get_version_requirement_failure()
+{
+  $current_version = pwg_get_db_version();
+
+  // MariaDB 10.x may announce itself as "5.5.5-10.x.y-MariaDB" in the
+  // connection handshake
+  $is_mariadb = (false !== stripos($current_version, 'mariadb'));
+  $numeric_version = preg_replace('/^5\.5\.5-/', '', $current_version);
+  $numeric_version = preg_replace('/^(\d+\.\d+\.\d+).*$/', '$1', $numeric_version);
+
+  $required_version = $is_mariadb ? REQUIRED_MARIADB_VERSION : REQUIRED_MYSQL_VERSION;
+
+  if (version_compare($numeric_version, $required_version, '<'))
+  {
+    return array(
+      'engine' => $is_mariadb ? 'MariaDB' : 'MySQL',
+      'required' => $required_version,
+      );
+  }
+
+  return null;
+}
+
+/**
+ * Check MySQL/MariaDB version. Can call fatal_error().
  */
 function pwg_db_check_version()
 {
-  $current_mysql = pwg_get_db_version();
-  if (version_compare($current_mysql, REQUIRED_MYSQL_VERSION, '<'))
+  $failure = pwg_db_get_version_requirement_failure();
+
+  if (!is_null($failure))
   {
     fatal_error(
       sprintf(
-        'your MySQL version is too old, you have "%s" and you need at least "%s"',
-        $current_mysql,
-        REQUIRED_MYSQL_VERSION
+        'your %s version is too old, you have "%s" and you need at least "%s"',
+        $failure['engine'],
+        pwg_get_db_version(),
+        $failure['required']
         )
       );
   }
@@ -119,6 +238,153 @@ function pwg_get_db_version()
 }
 
 /**
+ * Returns the collation that tables created by Piwigo (core or plugins)
+ * must use: the collation of core tables or, before core tables are
+ * converted (upgrade scripts before 184, install), the best available one.
+ *
+ * @since 17
+ * @return string|null
+ */
+function pwg_db_get_target_collation()
+{
+  $collation = pwg_db_get_collation();
+  if (empty($collation))
+  {
+    $collation = pwg_db_get_best_collation();
+  }
+
+  return $collation;
+}
+
+/**
+ * Rewrites the utf8 charset and collation clauses of a SQL fragment:
+ *
+ * - "CHARACTER SET utf8" / "CHARSET=utf8" (or utf8mb3) becomes utf8mb4
+ * - a utf8 charset without COLLATE gets the target collation: without it,
+ *   MySQL would use the charset default collation (utf8mb4_general_ci or
+ *   uca1400), not the table one, and joins with core columns would fail
+ *   with "Illegal mix of collations"
+ * - utf8_bin becomes utf8mb4_bin, other utf8/utf8mb3 collations become the
+ *   target collation
+ *
+ * Explicit utf8mb4 collations and other charsets (latin1...) are kept.
+ *
+ * @since 17
+ * @param string $sql
+ * @param string $collation
+ * @return string
+ */
+function pwg_db_rewrite_charset_clauses($sql, $collation)
+{
+  $sql = preg_replace_callback(
+    '/\b(CHARACTER\s+SET|CHARSET)(\s*=?\s*)utf8(?:mb3|mb4)?\b(\s+(?:DEFAULT\s+)?COLLATE\s*=?\s*\w+)?/i',
+    function($matches) use ($collation)
+    {
+      $clause = $matches[1].$matches[2].'utf8mb4';
+
+      if (isset($matches[3]) and '' !== $matches[3])
+      {
+        // explicit collation, converted below if it is a utf8/utf8mb3 one
+        return $clause.$matches[3];
+      }
+
+      return $clause.(empty($collation) ? '' : ' COLLATE '.$collation);
+    },
+    $sql
+    );
+
+  // only after COLLATE, never in string values (defaults, comments)
+  $sql = preg_replace('/\b(COLLATE\s*=?\s*)utf8(?:mb3)?_bin\b/i', '${1}utf8mb4_bin', $sql);
+
+  if (!empty($collation))
+  {
+    $sql = preg_replace('/\b(COLLATE\s*=?\s*)utf8(?:mb3)?_\w+/i', '${1}'.$collation, $sql);
+  }
+
+  return $sql;
+}
+
+/**
+ * Rewrites CREATE TABLE and ALTER TABLE queries so that every Piwigo table
+ * (core, plugins, themes) is InnoDB + utf8mb4, whatever the query asks for:
+ *
+ * - ENGINE=MyISAM (or the old TYPE=MyISAM) becomes ENGINE=InnoDB, except
+ *   for temporary tables (not replicated, no need to change)
+ * - utf8 charsets and collations, see pwg_db_rewrite_charset_clauses()
+ * - a new table without charset gets DEFAULT CHARSET=utf8mb4 + collation
+ *
+ * Tables explicitly created in another charset (latin1...) keep it, and
+ * CREATE TABLE ... LIKE / SELECT only get the engine change.
+ *
+ * @since 17
+ * @param string $query
+ * @return string
+ */
+function pwg_db_rewrite_table_query($query)
+{
+  $engine_pattern = '/\b(ENGINE|TYPE)\s*=?\s*MyISAM\b/i';
+
+  // ALTER TABLE: old plugin upgrade scripts converting columns back to utf8
+  if (preg_match('/^\s*ALTER\s+TABLE\b/i', $query))
+  {
+    $query = preg_replace($engine_pattern, 'ENGINE=InnoDB', $query);
+    return pwg_db_rewrite_charset_clauses($query, pwg_db_get_target_collation());
+  }
+
+  if (!preg_match('/^\s*CREATE\s+(TEMPORARY\s+)?TABLE\s+(IF\s+NOT\s+EXISTS\s+)?[`\w.]+\s*(\S+)/i', $query, $matches))
+  {
+    return $query;
+  }
+
+  $is_temporary = ('' !== $matches[1]);
+
+  // table options are after the closing parenthesis of the column list
+  $is_structure = ('(' == $matches[3][0]);
+  $end_of_columns = strrpos($query, ')');
+
+  if (!$is_structure or false === $end_of_columns)
+  {
+    // CREATE TABLE ... LIKE / AS SELECT: only the engine
+    return $is_temporary ? $query : preg_replace($engine_pattern, 'ENGINE=InnoDB', $query);
+  }
+
+  $columns = substr($query, 0, $end_of_columns + 1);
+  $options = substr($query, $end_of_columns + 1);
+
+  $collation = pwg_db_get_target_collation();
+
+  // column level: "name varchar(255) CHARACTER SET utf8 COLLATE utf8_bin"
+  $columns = pwg_db_rewrite_charset_clauses($columns, $collation);
+
+  // table level
+  if (!$is_temporary)
+  {
+    $options = preg_replace($engine_pattern, 'ENGINE=InnoDB', $options);
+  }
+
+  if (preg_match('/\b(?:CHARACTER\s+SET|CHARSET)\s*=?\s*(\w+)/i', $options, $charset_matches))
+  {
+    if (!preg_match('/^utf8(mb3|mb4)?$/i', $charset_matches[1]))
+    {
+      // explicitly another charset (latin1...): respected
+      return $columns.$options;
+    }
+
+    $options = pwg_db_rewrite_charset_clauses($options, $collation);
+  }
+  else
+  {
+    $options = rtrim($options, " \t\n\r;").' DEFAULT CHARSET=utf8mb4';
+    if (!empty($collation))
+    {
+      $options.= ' COLLATE='.$collation;
+    }
+  }
+
+  return $columns.$options;
+}
+
+/**
  * Execute a query
  *
  * @param string $query
@@ -127,6 +393,13 @@ function pwg_get_db_version()
 function pwg_query($query)
 {
   global $mysqli, $conf, $page, $debug, $t2;
+
+  // plugins and old upgrade scripts still create MyISAM/utf8 tables
+  if ((false !== stripos($query, 'create') or false !== stripos($query, 'alter'))
+    and preg_match('/^\s*(CREATE\s+(TEMPORARY\s+)?|ALTER\s+)TABLE\b/i', $query))
+  {
+    $query = pwg_db_rewrite_table_query($query);
+  }
 
   $start = microtime(true);
   ($result = $mysqli->query($query)) or my_error($query, $conf['die_on_sql_error']);
@@ -619,22 +892,51 @@ function do_maintenance_all_tables()
 {
   global $prefixeTable, $page;
 
-  $all_tables = array();
+  $myisam_tables = array();
+  $innodb_tables = array();
 
-  // List all tables
-  $query = 'SHOW TABLES LIKE \''.$prefixeTable.'%\'';
+  // List all tables, with their storage engine
+  $query = '
+SELECT TABLE_NAME, ENGINE
+  FROM information_schema.TABLES
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_TYPE = \'BASE TABLE\'
+    AND TABLE_NAME LIKE \''.pwg_db_real_escape_string($prefixeTable).'%\'
+;';
   $result = pwg_query($query);
   while ($row = pwg_db_fetch_row($result))
   {
-    $all_tables[] = $row[0];
+    if ('innodb' == strtolower((string)$row[1]))
+    {
+      $innodb_tables[] = $row[0];
+    }
+    else
+    {
+      $myisam_tables[] = $row[0];
+    }
   }
 
-  // Repair all tables
-  $query = 'REPAIR TABLE '.implode(', ', $all_tables);
-  $mysqli_rc = pwg_query($query);
+  $mysqli_rc = true;
 
-  // Re-Order all tables
-  foreach ($all_tables as $table_name)
+  // InnoDB recovers by itself after a crash and keeps rows ordered by
+  // primary key: no REPAIR, no ORDER BY. OPTIMIZE would rebuild each table
+  // (minutes on a big history table), ANALYZE only refreshes index
+  // statistics.
+  if (count($innodb_tables) > 0)
+  {
+    $query = 'ANALYZE TABLE '.implode(', ', $innodb_tables);
+    $mysqli_rc = pwg_query($query);
+  }
+
+  // Repair MyISAM tables (plugins still creating MyISAM tables)
+  if (count($myisam_tables) > 0)
+  {
+    $query = 'REPAIR TABLE '.implode(', ', $myisam_tables);
+    $mysqli_rc = $mysqli_rc && pwg_query($query);
+  }
+
+  // Re-Order MyISAM tables
+  foreach ($myisam_tables as $table_name)
   {
     $all_primary_key = array();
 
@@ -655,9 +957,13 @@ function do_maintenance_all_tables()
     }
   }
 
-  // Optimize all tables
-  $query = 'OPTIMIZE TABLE '.implode(', ', $all_tables);
-  $mysqli_rc = $mysqli_rc && pwg_query($query);
+  // Optimize MyISAM tables
+  if (count($myisam_tables) > 0)
+  {
+    $query = 'OPTIMIZE TABLE '.implode(', ', $myisam_tables);
+    $mysqli_rc = $mysqli_rc && pwg_query($query);
+  }
+
   if ($mysqli_rc)
   {
     $page['infos'][] = l10n('All optimizations have been successfully completed.');

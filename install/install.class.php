@@ -204,9 +204,14 @@ class PwgInstall
       return false;
     }
 
-    if (version_compare(pwg_get_db_version(), REQUIRED_MYSQL_VERSION, '<'))
+    if (!is_null(pwg_db_get_version_requirement_failure()))
     {
-      $this->errors['dbhost'] = l10n('MySQL %s required (this server runs %s)', REQUIRED_MYSQL_VERSION, pwg_get_db_version());
+      // "MySQL 5.7.7 / MariaDB 10.2.2 required", keeps the existing translations
+      $this->errors['dbhost'] = l10n(
+        'MySQL %s required (this server runs %s)',
+        REQUIRED_MYSQL_VERSION.' / MariaDB '.REQUIRED_MARIADB_VERSION,
+        pwg_get_db_version()
+        );
       return false;
     }
 
@@ -289,8 +294,8 @@ $prefixeTable = '.var_export($this->params['prefix'], true).';
 
 define(\'PHPWG_INSTALLED\', true);
 define(\'PWG_CHARSET\', \'utf-8\');
-define(\'DB_CHARSET\', \'utf8\');
-define(\'DB_COLLATE\', \'\');
+define(\'DB_CHARSET\', \'utf8mb4\');
+define(\'DB_COLLATE\', '.var_export((string)pwg_db_get_best_collation(), true).');
 
 ?'.'>';
   }

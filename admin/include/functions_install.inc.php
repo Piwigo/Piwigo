@@ -25,6 +25,14 @@ function execute_sqlfile($filepath, $replaced, $replacing, $dblayer)
 {
   $sql_lines = file($filepath);
   $query = '';
+
+  $charset_collate = ' DEFAULT CHARACTER SET '.pwg_db_get_charset();
+  $collation = pwg_db_get_best_collation();
+  if (!is_null($collation))
+  {
+    $charset_collate.= ' COLLATE '.$collation;
+  }
+
   foreach ($sql_lines as $sql_line)
   {
     $sql_line = trim($sql_line);
@@ -46,7 +54,7 @@ function execute_sqlfile($filepath, $replaced, $replacing, $dblayer)
         {
           if ( preg_match('/^(CREATE TABLE .*)[\s]*;[\s]*/im', $query, $matches) )
           {
-            $query = $matches[1].' DEFAULT CHARACTER SET utf8'.';';
+            $query = $matches[1].$charset_collate.';';
           }
         }
         pwg_query($query);

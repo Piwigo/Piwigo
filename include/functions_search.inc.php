@@ -1530,26 +1530,33 @@ function qsearch_get_text_token_search_sql($token, $fields)
 
   $clauses = array();
   $variants = array_merge(array($token->term), $token->variants);
-  $fts = array();
   foreach ($variants as $variant)
   {
-    $use_ft = mb_strlen($variant)>3;
+    // Long terms: LIKE substring search, case and accent insensitive thanks
+    // to the collation. It replaces MATCH ... AGAINST, which needs a FULLTEXT
+    // index with InnoDB (MyISAM accepted it without index, with a full scan).
+    $use_like = mb_strlen($variant)>3;
     if ($token->modifier & QST_WILDCARD_BEGIN)
-      $use_ft = false;
+      $use_like = false;
     if ($token->modifier & (QST_QUOTED|QST_WILDCARD_END) == (QST_QUOTED|QST_WILDCARD_END))
-      $use_ft = false;
+      $use_like = false;
 
-    if ($use_ft)
+    if ($use_like)
     {
       $max = max( array_map( 'mb_strlen',
         preg_split('/['.preg_quote('-\'!"#$%&()*+,./:;<=>?@[\]^`{|}~','/').']+/', $variant)
         ) );
       if ($max<4)
-        $use_ft = false;
+        $use_like = false;
     }
 
-    if (!$use_ft)
-    {// odd term or too short for full text search; fallback to regex but unfortunately this is diacritic/accent sensitive
+    // no letter nor digit (emojis, symbols): word boundaries never match
+    // around them, the regex would find nothing
+    if (!preg_match('/[\p{L}\p{N}]/u', $variant))
+      $use_like = true;
+
+    if (!$use_like)
+    {// odd or short term, LIKE would match too many words (car => carnac); regex on whole words but unfortunately this is diacritic/accent sensitive
       if (!isset($page['use_regexp_ICU']))
       {
         // Prior to MySQL 8.0.4, MySQL used the Henry Spencer regular expression library to support
@@ -1569,19 +1576,15 @@ function qsearch_get_text_token_search_sql($token, $fields)
     }
     else
     {
-      $ft = $variant;
-      if ($token->modifier & QST_QUOTED)
-        $ft = '"'.$ft.'"';
-      if ($token->modifier & QST_WILDCARD_END)
-        $ft .= '*';
-      $fts[] = $ft;
+      // a quoted phrase or a trailing wildcard (term*) need nothing more,
+      // LIKE '%...%' already matches them
+      $like = addslashes($variant);
+      $like = str_replace( array('%','_'), array('\\%','\\_'), $like); // escape LIKE specials %_
+      foreach ($fields as $field)
+        $clauses[] = $field.' LIKE \'%'.$like.'%\'';
     }
   }
 
-  if (count($fts))
-  {
-    $clauses[] = 'MATCH('.implode(', ',$fields).') AGAINST( \''.addslashes(implode(' ',$fts)).'\' IN BOOLEAN MODE)';
-  }
   return $clauses;
 }
 

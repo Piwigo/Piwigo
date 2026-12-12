@@ -579,6 +579,15 @@ $conf['debug_mail'] = false;
 // die_on_sql_error: if an SQL query fails, should everything stop?
 $conf['die_on_sql_error'] = true;
 
+// db_dedicated_to_piwigo: is the database used only by Piwigo (core,
+// plugins, themes)? Without table prefix ($prefixeTable), Piwigo cannot
+// tell its plugin tables from the tables of another application in the
+// same database. When true, database-wide changes (conversion of every
+// table to InnoDB/utf8mb4 in Piwigo 17, default charset of the database)
+// apply to all tables. When false, only core tables and tables with the
+// Piwigo prefix are changed.
+$conf['db_dedicated_to_piwigo'] = false;
+
 // if true, some language strings are replaced during template compilation
 // (instead of template output). this results in better performance. however
 // any change in the language file will not be propagated until you purge
