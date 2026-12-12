@@ -31,17 +31,36 @@ class c13y_internal
         'type' => 'PHP',
         'current' => phpversion(),
         'required' => REQUIRED_PHP_VERSION,
+        'is_too_old' => version_compare(phpversion(), REQUIRED_PHP_VERSION, '<'),
         );
 
-    $check_list[] = array(
-        'type' => 'MySQL',
-        'current' => pwg_get_db_version(), 
-        'required' => REQUIRED_MYSQL_VERSION,
-        );
+    // MariaDB has its own required version, and may announce itself as
+    // "5.5.5-10.6.23-MariaDB": a plain version_compare with the MySQL
+    // required version would be wrong
+    $db_check = array(
+      'type' => 'MySQL',
+      'current' => pwg_get_db_version(),
+      'required' => REQUIRED_MYSQL_VERSION,
+      'is_too_old' => version_compare(pwg_get_db_version(), REQUIRED_MYSQL_VERSION, '<'),
+      );
+
+    if (function_exists('pwg_db_get_version_requirement_failure'))
+    {
+      $failure = pwg_db_get_version_requirement_failure();
+      $db_check['is_too_old'] = !is_null($failure);
+
+      if (!is_null($failure))
+      {
+        $db_check['type'] = $failure['engine'];
+        $db_check['required'] = $failure['required'];
+      }
+    }
+
+    $check_list[] = $db_check;
 
     foreach ($check_list as $elem)
     {
-      if (version_compare($elem['current'], $elem['required'], '<'))
+      if ($elem['is_too_old'])
       {
         $c13y->add_anomaly(
           sprintf(l10n('The version of %s [%s] installed is not compatible with the version required [%s]'), $elem['type'], $elem['current'], $elem['required']),
