@@ -37,6 +37,10 @@ if (!$conf['check_upgrade_feed'])
 
 prepare_conf_upgrade();
 
+// for PHPWG_VERSION (table constants are already defined just above and
+// constants.php does not redefine them)
+include_once(PHPWG_ROOT_PATH.'include/constants.php');
+
 define('PREFIX_TABLE', $prefixeTable);
 define('UPGRADES_PATH', PHPWG_ROOT_PATH.'install/db');
 
@@ -85,14 +89,19 @@ foreach ($to_apply as $upgrade_id)
   // include & execute upgrade script. Each upgrade script must contain
   // $upgrade_description variable which describe briefly what the upgrade
   // script does.
+  $up_start = get_moment();
   include(UPGRADES_PATH.'/'.$upgrade_id.'-database.php');
+  $up_elapsed = get_elapsed_time($up_start, get_moment());
 
-  // notify upgrade
+  echo "\n".'('.$up_elapsed.')';
+
+  // notify upgrade, with the code version and the elapsed time, as
+  // upgrade.php does ("[migration from 16.0.0 to 17.0.0, 0.236 s] ...")
   $query = '
 INSERT INTO '.PREFIX_TABLE.'upgrade
   (id, applied, description)
   VALUES
-  (\''.$upgrade_id.'\', NOW(), \''.$upgrade_description.'\')
+  (\''.$upgrade_id.'\', NOW(), \''.pwg_db_real_escape_string('[upgrade feed to '.PHPWG_VERSION.', '.$up_elapsed.'] '.$upgrade_description).'\')
 ;';
   pwg_query($query);
 }
