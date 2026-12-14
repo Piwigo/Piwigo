@@ -161,6 +161,7 @@ CREATE TABLE `piwigo_history` (
 
 DROP TABLE IF EXISTS `piwigo_history_summary`;
 CREATE TABLE `piwigo_history_summary` (
+  `history_summary_id` int(11) unsigned NOT NULL auto_increment,
   `year` smallint(4) NOT NULL default '0',
   `month` tinyint(2) default NULL,
   `day` tinyint(2) default NULL,
@@ -168,6 +169,7 @@ CREATE TABLE `piwigo_history_summary` (
   `nb_pages` int(11) default NULL,
   `history_id_from` int(10) unsigned default NULL,
   `history_id_to` int(10) unsigned default NULL,
+  PRIMARY KEY  (`history_summary_id`),
   UNIQUE KEY history_summary_ymdh (`year`,`month`,`day`,`hour`)
 ) ENGINE=InnoDB;
 
