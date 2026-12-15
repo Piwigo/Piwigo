@@ -3696,6 +3696,10 @@ function check_authorized_file_extension_mime_types()
 
   $authorized_file_extensions = $conf['upload_form_all_types'] ? $conf['file_ext'] : $conf['picture_ext'];
 
+  // the upload lowercases the extension before checking the MIME type (see
+  // pwg_check_real_extension) so "MP4" added by a plugin is covered by "mp4"
+  $authorized_file_extensions = array_unique(array_map('strtolower', $authorized_file_extensions));
+
   foreach ($authorized_file_extensions as $ext)
   {
     if (!isset($conf['mime_types_for_ext'][$ext]))
