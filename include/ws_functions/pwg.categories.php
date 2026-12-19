@@ -40,7 +40,6 @@ SELECT id
   }
 
   $images = array();
-  $image_ids = array();
   $total_images = 0;
 
   //------------------------------------------------- get the related categories
@@ -100,7 +99,6 @@ SELECT
       $order_by = $cats[ $params['cat_id'][0] ]['image_order'];
     }
     $order_by = empty($order_by) ? $conf['order_by'] : 'ORDER BY '.$order_by;
-    $favorite_ids = get_user_favorites();
 
     $query = '
 SELECT SQL_CALC_FOUND_ROWS i.*
@@ -114,106 +112,20 @@ SELECT SQL_CALC_FOUND_ROWS i.*
 ;';
     $result = pwg_query($query);
 
+    $rows = array();
     while ($row = pwg_db_fetch_assoc($result))
     {
-      $image_ids[] = $row['id'];
-
-      $image = array();
-      $image['is_favorite'] = isset($favorite_ids[ $row['id'] ]);
-      foreach (array('id', 'width', 'height', 'hit') as $k)
-      {
-        if (isset($row[$k]))
-        {
-          $image[$k] = (int)$row[$k];
-        }
-      }
-      foreach (array('file', 'name', 'comment', 'date_creation', 'date_available') as $k)
-      {
-        $image[$k] = $row[$k];
-      }
-
-      $image['name'] = strip_tags(trigger_change('render_element_name', $image['name'], __FUNCTION__) ?? '');
-      $image['comment'] = trigger_change('render_element_description', $image['comment'], __FUNCTION__);
-
-      $image = array_merge($image, ws_std_get_urls($row));
-
-      $images[] = $image;
+      $rows[] = $row;
     }
 
     list($total_images) = pwg_db_fetch_row(pwg_query('SELECT FOUND_ROWS()'));
     $total_images = (int)$total_images;
 
-    // let's take care of adding the related albums to each photo
-    if (count($image_ids) > 0)
-    {
-      $category_ids = array();
-
-      // find the complete list (given permissions) of albums linked to photos
-      $query = '
-SELECT
-    image_id,
-    category_id
-  FROM '.IMAGE_CATEGORY_TABLE.'
-  WHERE image_id IN ('.implode(',', $image_ids).')
-    AND '.get_sql_condition_FandF(array('forbidden_categories' => 'category_id'), null, true).'
-;';
-      $result = pwg_query($query);
-      while ($row = pwg_db_fetch_assoc($result))
-      {
-        $category_ids[] = $row['category_id'];
-        @$categories_of_image[ $row['image_id'] ][] = $row['category_id'];
-      }
-
-      if (count($category_ids) > 0)
-      {
-        // find details (for URL generation) about each album
-        $query = '
-SELECT
-    id,
-    name,
-    permalink
-  FROM '. CATEGORIES_TABLE .'
-  WHERE id IN ('. implode(',', $category_ids) .')
-;';
-        $details_for_category = query2array($query, 'id');
-      }
-
-      foreach ($images as $idx => $image)
-      {
-        $image_cats = array();
-
-        // it should not be possible at this point, but let's consider a photo can be in no album
-        if (!isset($categories_of_image[ $image['id'] ]))
-        {
-          continue;
-        }
-
-        foreach ($categories_of_image[ $image['id'] ] as $cat_id)
-        {
-          $url = make_index_url(array('category' => $details_for_category[$cat_id]));
-
-          $page_url = make_picture_url(
-            array(
-              'category' => $details_for_category[$cat_id],
-              'image_id' => $image['id'],
-              'image_file' => $image['file'],
-            )
-          );
-
-          $image_cats[] = array(
-            'id' => (int)$cat_id,
-            'url' => $url,
-            'page_url' => $page_url,
-          );
-        }
-
-        $images[$idx]['categories'] = new PwgNamedArray(
-          $image_cats,
-          'category',
-          array('id', 'url', 'page_url')
-        );
-      }
-    }
+    $images = ws_std_build_images(
+      $rows,
+      ws_std_parse_image_display($params['display'], ws_std_get_image_basics_fields(true)),
+      __FUNCTION__
+      );
   }
 
   return array(

@@ -777,34 +777,23 @@ SELECT *
   FROM '. IMAGES_TABLE .'
   WHERE id IN ('. implode(',', $image_ids) .')
 ;';
-    $result = pwg_query($query);
-    $image_ids = array_flip($image_ids);
-    $favorite_ids = get_user_favorites();
+    $row_of = query2array($query, 'id');
 
-    while ($row = pwg_db_fetch_assoc($result))
+    // keep the order of the search result
+    $rows = array();
+    foreach ($image_ids as $image_id)
     {
-      $image = array();
-      $image['is_favorite'] = isset($favorite_ids[ $row['id'] ]);
-      foreach (array('id', 'width', 'height', 'hit') as $k)
+      if (isset($row_of[$image_id]))
       {
-        if (isset($row[$k]))
-        {
-          $image[$k] = (int)$row[$k];
-        }
+        $rows[] = $row_of[$image_id];
       }
-      foreach (array('file', 'name', 'comment', 'date_creation', 'date_available') as $k)
-      {
-        $image[$k] = $row[$k];
-      }
-
-      $image['name'] = strip_tags(trigger_change('render_element_name', $image['name'], __FUNCTION__) ?? '');
-      $image['comment'] = trigger_change('render_element_description', $image['comment'], __FUNCTION__);
-
-      $image = array_merge($image, ws_std_get_urls($row));
-      $images[ $image_ids[ $image['id'] ] ] = $image;
     }
-    ksort($images, SORT_NUMERIC);
-    $images = array_values($images);
+
+    $images = ws_std_build_images(
+      $rows,
+      ws_std_parse_image_display($params['display'], ws_std_get_image_basics_fields()),
+      __FUNCTION__
+      );
   }
 
   return array (

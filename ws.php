@@ -53,6 +53,22 @@ function ws_addDefaultMethods( $arr )
     'f_min_date_created' =>   array('default'=>null),
     'f_max_date_created' =>   array('default'=>null),
     );
+
+  // "display" parameter shared by image list methods
+  $display_params = array(
+    'display' => array('default'=>'basics',
+                       'info'=>'Comma separated list of fields (see method description)'),
+    );
+  $display_description = '
+<br><br><b>display</b> controls which data are returned for each image (default "basics", the historical response), possible values are:<br>
+basics, all,<br>
+is_favorite, width, height, hit, file, name, name_raw, comment, comment_raw, date_creation, date_available,<br>
+author, filesize, rating_score, date_metadata_update, latitude, longitude, lastmodified,<br>
+page_url, element_url, download_url, derivatives,<br>
+derivatives.&lt;type&gt; for a single size, where type is one of: '.implode(', ', ImageStdParams::get_all_types()).'<br>
+(<b>available_sizes</b> in pwg.session.getStatus lists the sizes enabled on this gallery, a disabled size falls back to the closest enabled one),<br>
+categories, tags (all the tags of the image, same format as pwg.images.getInfo), nb_comments.<br>
+<b>id</b> is always returned. Example: display=basics,tags or display=width,height,element_url,derivatives.square,tags';
   
   $service->addMethod(
       'pwg.getVersion',
@@ -137,10 +153,11 @@ function ws_addDefaultMethods( $arr )
                               'type'=>WS_TYPE_INT|WS_TYPE_POSITIVE),
         'order' =>      array('default'=>null,
                               'info'=>'id, file, name, hit, rating_score, date_creation, date_available, random'),
-        ), $f_params),
+        ), $f_params, $display_params),
       'Returns elements for the corresponding categories.
 <br><b>cat_id</b> can be empty if <b>recursive</b> is true.
-<br><b>order</b> comma separated fields for sorting',
+<br><b>order</b> comma separated fields for sorting'.$display_description.'
+<br>In this method, "basics" also includes <b>categories</b>.',
       $ws_functions_root . 'pwg.categories.php'
     );
 
@@ -245,8 +262,8 @@ function ws_addDefaultMethods( $arr )
                                 'type'=>WS_TYPE_INT|WS_TYPE_POSITIVE),
         'order' =>        array('default'=>null,
                                 'info'=>'id, file, name, hit, rating_score, date_creation, date_available, random'),
-        ), $f_params),
-      'Returns elements for the corresponding query search.',
+        ), $f_params, $display_params),
+      'Returns elements for the corresponding query search.'.$display_description,
       $ws_functions_root . 'pwg.images.php'
     );
 
