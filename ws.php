@@ -268,6 +268,19 @@ categories, tags (all the tags of the image, same format as pwg.images.getInfo),
     );
 
   $service->addMethod(
+      'pwg.images.getList',
+      'ws_images_getList',
+      array_merge(array(
+        'image_id' => array('flags'=>WS_PARAM_FORCE_ARRAY,
+                            'type'=>WS_TYPE_ID,
+                            'info'=>'at most '.$conf['ws_max_images_per_page'].' ids'),
+        ), $display_params),
+      'Returns elements for a list of image ids, in the same order.
+<br>Images that do not exist or that the user is not allowed to see are left out, without error.'.$display_description,
+      $ws_functions_root . 'pwg.images.php'
+    );
+
+  $service->addMethod(
       'pwg.images.setPrivacyLevel',
       'ws_images_setPrivacyLevel',
       array(

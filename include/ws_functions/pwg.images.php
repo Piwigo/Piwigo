@@ -815,6 +815,74 @@ SELECT *
 
 /**
  * API method
+ * Returns elements for a list of image ids, in the same order. Images that
+ * don't exist or that the user is not allowed to see are left out.
+ *
+ * @since 17
+ * @param mixed[] $params
+ *    @option int[] image_id
+ *    @option string display
+ */
+function ws_images_getList($params, $service)
+{
+  global $conf;
+
+  $image_ids = array_values(array_unique($params['image_id']));
+
+  if ($conf['ws_max_images_per_page'] < count($image_ids))
+  {
+    return new PwgError(WS_ERR_INVALID_PARAM, 'Too many image ids, the maximum is '.$conf['ws_max_images_per_page']);
+  }
+
+  $images = array();
+
+  if (0 < count($image_ids))
+  {
+    $query = '
+SELECT i.*
+  FROM '. IMAGES_TABLE .' AS i
+    INNER JOIN '. IMAGE_CATEGORY_TABLE .' AS ic ON ic.image_id = i.id
+  WHERE i.id IN ('. implode(',', $image_ids) .')
+    AND '. get_sql_condition_FandF(
+      array(
+        'forbidden_categories' => 'ic.category_id',
+        'visible_images' => 'i.id',
+        ),
+      null,
+      true
+      ) .'
+  GROUP BY i.id
+;';
+    $row_of = query2array($query, 'id');
+
+    // keep the order of the requested ids
+    $rows = array();
+    foreach ($image_ids as $image_id)
+    {
+      if (isset($row_of[$image_id]))
+      {
+        $rows[] = $row_of[$image_id];
+      }
+    }
+
+    $images = ws_std_build_images(
+      $rows,
+      ws_std_parse_image_display($params['display'], ws_std_get_image_basics_fields()),
+      __FUNCTION__
+      );
+  }
+
+  return array(
+    'images' => new PwgNamedArray(
+      $images,
+      'image',
+      ws_std_get_image_xml_attributes()
+      )
+    );
+}
+
+/**
+ * API method
  * Registers a new search
  * @param mixed[] $params
  *    @option string query
