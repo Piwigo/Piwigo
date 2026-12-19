@@ -936,7 +936,9 @@ categories, tags (all the tags of the image, same format as pwg.images.getInfo),
       'pwg.images.setInfo',
       'ws_images_setInfo',
       array(
-        'image_id' =>       array('type'=>WS_TYPE_ID),
+        'image_id' =>       array('flags'=>WS_PARAM_FORCE_ARRAY,
+                                  'type'=>WS_TYPE_ID,
+                                  'info'=>'one or several ids'),
         'file' =>           array('default'=>null),
         'name' =>           array('default'=>null),
         'author' =>         array('default'=>null),
@@ -953,7 +955,8 @@ categories, tags (all the tags of the image, same format as pwg.images.getInfo),
         'multiple_value_mode' =>  array('default'=>'append'),
         'pwg_token' => array('flags'=>WS_PARAM_OPTIONAL),
         ),
-      'Changes properties of an image.
+      'Changes properties of an image, or of several images at once.
+<br>With several <b>image_id</b>, the same values are applied to all images (as the global mode of the batch manager): <b>single_value_mode</b> and <b>multiple_value_mode</b> are evaluated image by image, <b>file</b> is not allowed. All images must exist, otherwise nothing is changed.
 <br><b>single_value_mode</b> can be "fill_if_empty" (only use the input value if the corresponding values is currently empty) or "replace"
 (overwrite any existing value) and applies to single values properties like name/author/date_creation/comment.
 <br><b>multiple_value_mode</b> can be "append" (no change on existing values, add the new values) or "replace" and applies to multiple values properties like tag_ids/categories.
