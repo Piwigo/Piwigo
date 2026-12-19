@@ -74,9 +74,6 @@ if ('search' == $page['section'] and isset($page['search_details']))
   {
     $filter_tags = array();
 
-    // TODO calling get_available_tags(), with lots of photos/albums/tags may cost time,
-    // we should reuse the result if already executed (for building the menu for example)
-
     $other_filters_items = get_items_for_filter('tags');
     if (false === $other_filters_items)
     {
