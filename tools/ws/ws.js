@@ -273,7 +273,16 @@ $(() => {
                     type = '',
                     subtype = '',
                     optional = '<span class="required" title = "This parameter is required" >*</span >',
-                    array = '<span class="type-badge icon-clone" title="Can be an array"></span >';
+                    exampleValues = param.type.match(/int/) ? ['1', '2', '3'] : ['a', 'b', 'c'],
+                    arrayTitle = 'Can be an array: separate values with a pipe, ' + exampleValues.join('|') + ', to send one variable per value (' + param.name + '[]=' + exampleValues[0] + '&' + param.name + '[]=' + exampleValues[1] + '...).';
+
+                // since Piwigo 17, lists of integers can also be sent as a single
+                // comma separated variable, split by the server
+                if (param.forceArray && param.type.match(/int/)) {
+                    arrayTitle += ' Or separate them with a comma, 1,2,3, to send a single variable (' + param.name + '=1,2,3), split by Piwigo: better for long lists, as PHP max_input_vars (1000 by default) limits the number of variables.';
+                }
+
+                let array = '<span class="type-badge icon-clone array-badge" title="' + arrayTitle.replace(/"/g, '&quot;') + '"></span >';
 
                 if (param.type.match(/bool/)) type += '<span class="type-badge" title="Boolean">B<span>';
                 if (param.type.match(/int/)) type += '<span class="type-badge" title="Integer">I</span>';
@@ -319,8 +328,14 @@ $(() => {
             delay: 0
         });
 
-        $(".required, .type-badge").tipTip({
+        $(".required, .type-badge:not(.array-badge)").tipTip({
             maxWidth: "100px",
+            defaultPosition: "bottom",
+            delay: 0
+        });
+
+        $(".array-badge").tipTip({
+            maxWidth: "300px",
             defaultPosition: "bottom",
             delay: 0
         });

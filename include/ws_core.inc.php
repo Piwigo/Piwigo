@@ -563,6 +563,19 @@ Request format: ".@$this->_requestFormat." Response format: ".@$this->_responseF
         
         if ( self::hasFlag($flags, WS_PARAM_FORCE_ARRAY) )
         {
+          // since Piwigo 17, a list of integers (such as image ids) can also
+          // be given as a comma separated string, "1,2,3". It is a single
+          // input variable instead of one per value, so PHP max_input_vars
+          // can't truncate long lists.
+          if (
+            is_string($the_param)
+            and self::hasFlag($options['type'], WS_TYPE_INT)
+            and preg_match('/^\s*-?\d+\s*(,\s*-?\d+\s*)+$/', $the_param)
+            )
+          {
+            $the_param = array_map('trim', explode(',', $the_param));
+          }
+
           self::makeArrayParam($the_param);
         }
         
@@ -643,6 +656,7 @@ Request format: ".@$this->_requestFormat." Response format: ".@$this->_responseF
         'name' => $name,
         'optional' => self::hasFlag($options['flags'], WS_PARAM_OPTIONAL),
         'acceptArray' => self::hasFlag($options['flags'], WS_PARAM_ACCEPT_ARRAY),
+        'forceArray' => self::hasFlag($options['flags'], WS_PARAM_FORCE_ARRAY), // since 17
         'type' => 'mixed',
         );
       
