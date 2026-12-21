@@ -1496,5 +1496,8 @@ $lang['Not visible in the gallery'] = 'Not visible in the gallery';
 $lang['Make visible'] = 'Make visible';
 $lang['Make invisible'] = 'Make invisible';
 $lang['Mosaic view'] = 'Mosaic view';
+$lang['%d uploaded photo has an unexpected path'] = '%d uploaded photo has an unexpected path';
+$lang['%d uploaded photos have an unexpected path'] = '%d uploaded photos have an unexpected path';
+$lang['Expected format: %s'] = 'Expected format: %s';
 
 // Leave this line empty
