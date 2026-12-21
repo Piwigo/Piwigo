@@ -591,6 +591,9 @@ class updates
             }
           }
 
+          // even if some files failed, the others have been replaced on disk
+          invalidate_opcache_files($result);
+
           if (empty($error))
           {
             if (!empty($obsolete_list))

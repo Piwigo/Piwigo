@@ -6,6 +6,36 @@
 // | file that was distributed with this source code.                      |
 // +-----------------------------------------------------------------------+
 
+// the administration of the previous version has just overwritten the PHP files but may not have
+// removed the old ones from opcache. Without this, the next pages could run the old code on the
+// upgraded database. It must be done before opcache gets disabled (opcache_invalidate would have
+// no effect) and without any include (the included file could be an old one).
+if (function_exists('opcache_invalidate'))
+{
+  $opcache_files = glob('./*.php');
+  foreach (array('admin', 'include', 'install', 'language', 'plugins', 'themes') as $opcache_dir)
+  {
+    $opcache_iterator = new RecursiveIteratorIterator(
+      new RecursiveDirectoryIterator('./'.$opcache_dir, FilesystemIterator::SKIP_DOTS),
+      RecursiveIteratorIterator::LEAVES_ONLY,
+      RecursiveIteratorIterator::CATCH_GET_CHILD // ignore unreadable directories
+    );
+    foreach ($opcache_iterator as $opcache_file)
+    {
+      if ('php' == $opcache_file->getExtension())
+      {
+        $opcache_files[] = $opcache_file->getPathname();
+      }
+    }
+  }
+
+  foreach ($opcache_files as $opcache_file)
+  {
+    // "@" because a warning is raised for each file if opcache.restrict_api is set
+    @opcache_invalidate($opcache_file);
+  }
+}
+
 // right after the overwrite of previous version files by the unzip in the administration,
 // PHP engine might still have old files in cache. We do not want to use the cache and
 // force reload of all application files. Thus we disable opcache.

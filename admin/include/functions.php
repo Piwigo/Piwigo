@@ -3948,3 +3948,26 @@ SELECT
 
   return $candidate;
 }
+
+/**
+ * Removes PHP files from opcache, to be called right after a zip extraction.
+ *
+ * @since 17
+ * @param array $extracted_files as returned by PclZip::extract
+ */
+function invalidate_opcache_files($extracted_files)
+{
+  if (!function_exists('opcache_invalidate'))
+  {
+    return;
+  }
+
+  foreach ($extracted_files as $file)
+  {
+    if (preg_match('/\.php$/', $file['filename']))
+    {
+      // "@" because a warning is raised for each file if opcache.restrict_api is set
+      @opcache_invalidate($file['filename'], true);
+    }
+  }
+}
