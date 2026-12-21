@@ -131,6 +131,33 @@ SELECT
 ;';
 $tables_latin1 = query2array($query, null, 'TABLE_NAME');
 
+// Columns with a binary collation (users.username, categories.permalink,
+// tags.url_name...) are case and accent sensitive and must remain so.
+// CONVERT TO applies the same collation to all columns, even if the same
+// ALTER TABLE also has a MODIFY on the column, and then fails on UNIQUE
+// indexes ('Paul' vs 'paul'). For tables having such columns, we redefine
+// each text column instead.
+$query = '
+SELECT
+    TABLE_NAME,
+    COLUMN_NAME,
+    COLLATION_NAME
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND COLLATION_NAME IS NOT NULL
+;';
+$text_columns = array();
+$tables_with_binary = array();
+foreach (query2array($query) as $row)
+{
+  $is_binary = ('_bin' == substr($row['COLLATION_NAME'], -4));
+  $text_columns[ $row['TABLE_NAME'] ][ $row['COLUMN_NAME'] ] = $is_binary;
+  if ($is_binary)
+  {
+    $tables_with_binary[ $row['TABLE_NAME'] ] = true;
+  }
+}
+
 // core tables, from the installation structure
 preg_match_all(
   '/CREATE TABLE `piwigo_(\w+)`/',
@@ -207,13 +234,42 @@ foreach ($tables as $table)
     $collations_to_try[] = $fallback;
   }
 
+  // current definition of text columns: before and after the charset
+  $column_definitions = array();
+  if ($needs_charset and isset($tables_with_binary[$name]))
+  {
+    list(, $create_table) = pwg_db_fetch_row(pwg_query('SHOW CREATE TABLE `'.$name.'`;'));
+
+    foreach ($text_columns[$name] as $column => $is_binary)
+    {
+      // `username` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NOT NULL DEFAULT '',
+      $pattern = '/^\s*(`'.preg_quote($column, '/').'` \w+(?:\([^)]*\))?)(?: CHARACTER SET \w+)?(?: COLLATE \w+)?(.*?),?$/m';
+      if (!preg_match($pattern, $create_table, $matches))
+      {
+        $errors[] = $name.': cannot read the definition of column '.$column;
+        continue 2;
+      }
+      $column_definitions[] = array($matches[1], $matches[2], $is_binary);
+    }
+  }
+
   $done = false;
   $last_error = '';
 
   foreach ($collations_to_try as $try_collation)
   {
     $clauses = array('ENGINE=InnoDB', 'ROW_FORMAT=DYNAMIC');
-    if ($needs_charset)
+    if (count($column_definitions) > 0)
+    {
+      $clauses[] = 'DEFAULT CHARACTER SET utf8mb4 COLLATE '.$try_collation;
+      foreach ($column_definitions as list($before_charset, $after_charset, $is_binary))
+      {
+        $clauses[] = 'MODIFY '.$before_charset
+          .' CHARACTER SET utf8mb4 COLLATE '.($is_binary ? 'utf8mb4_bin' : $try_collation)
+          .$after_charset;
+      }
+    }
+    elseif ($needs_charset)
     {
       $clauses[] = 'CONVERT TO CHARACTER SET utf8mb4 COLLATE '.$try_collation;
     }
