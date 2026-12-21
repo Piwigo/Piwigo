@@ -1496,5 +1496,16 @@ $lang['Not visible in the gallery'] = 'Not visible in the gallery';
 $lang['Make visible'] = 'Make visible';
 $lang['Make invisible'] = 'Make invisible';
 $lang['Mosaic view'] = 'Mosaic view';
+$lang['%d uploaded photo has an unexpected path'] = '%d uploaded photo has an unexpected path';
+$lang['%d uploaded photos have an unexpected path'] = '%d uploaded photos have an unexpected path';
+$lang['Expected format: %s'] = 'Expected format: %s';
+$lang['Anomalies'] = 'Anomalies';
+$lang['Anomalies detected'] = 'Anomalies detected';
+$lang['No anomaly detected'] = 'No anomaly detected';
+$lang['Ignore'] = 'Ignore';
+$lang['%d ignored anomaly'] = '%d ignored anomaly';
+$lang['%d ignored anomalies'] = '%d ignored anomalies';
+$lang['Stop ignoring'] = 'Stop ignoring';
+$lang['This photo has an unexpected path: %s'] = 'This photo has an unexpected path: %s';
 
 // Leave this line empty
