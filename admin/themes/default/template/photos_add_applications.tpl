@@ -110,13 +110,13 @@ jQuery().ready(function(){
     <div class="illustration"><a href="https://piwigo.org/screenshots/applications/lightroom.png" title="{'Piwigo Publish plugin for Lightroom'|@translate}"><img src="https://piwigo.org/screenshots/applications/lightroom.png"></a></div>
 
     <div class="textSide">
-      <div class="applicationName"> Lightroom </div> 
+      <div class="applicationName"> Lightroom Classic </div> 
       <div class="applicationDesc"> 
         {'Adobe Photoshop Lightroom is a photography software designed to manage large quantities of digital images and doing post production work.'|@translate}
         {'The Piwigo publish Plug-in allows you to export and synchronize photos from Lightroom directly to your Piwigo photo gallery.'|@translate} 
       </div> 
       <div class="applicationLink">
-        <a class="buttonLike" target="_blank" href="http://alloyphoto.com/plugins/piwigo/">{'Available on'|@translate} alloyphoto.com</a>
+        <a class="buttonLike" target="_blank" href="https://github.com/Piwigo/PiwigoPublish-lrc-plugin">{'Available on'|@translate} GitHub</a>
       </div>
     </div>
   </div>
