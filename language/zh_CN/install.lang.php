@@ -53,3 +53,13 @@ $lang['You may referer to your hosting provider\'s support and see how you could
 $lang['localhost or other, supplied by your host provider'] = '数据库服务器的地址，由主机供应商提供';
 $lang['Password ']['confirm'] = '密码确认';
 $lang['PHP version %s required (you are running on PHP %s)'] = '需要 PHP %s 以上的版本（目前使用的是 PHP %s）';
+$lang['A Piwigo is already installed in this database with this prefix'] = '该数据库已使用此前缀安装过 Piwigo';
+$lang['GD or ImageMagick is needed to resize photos'] = '需要 GD 或 ImageMagick 才能调整照片尺寸';
+$lang['Invalid language'] = '无效语言';
+$lang['Letters, digits, _ and $ only, 20 characters at most, not starting with a digit'] = '仅允许字母、数字和$ ，最多 20 个字符，不能以数字开头';
+$lang['MySQL %s required (this server runs %s)'] = '需要 MySQL %s（当前服务器版本为 %s）';
+$lang['PHP extension "%s" is not loaded'] = 'PHP 扩展 "%s" 未加载';
+$lang['PHP extension enabled'] = 'PHP 扩展已启用';
+$lang['Technical requirements'] = '技术要求';
+$lang['compatible'] = '兼容';
+$lang['directory is writable'] = '目录可写入';
