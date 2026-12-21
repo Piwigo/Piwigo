@@ -187,6 +187,19 @@ if (!empty($row['storage_category_id']))
   $storage_category_id = $row['storage_category_id'];
 }
 
+// same check as c13y_internal::c13y_upload_path. Photos added by synchronization
+// have a free path.
+if (is_null($storage_category_id) and !preg_match('#'.PATTERN_UPLOAD_PATH.'#i', $row['path']))
+{
+  // messages are displayed in a flex container, so we need a single element
+  $message = '<span>';
+  $message.= l10n('This photo has an unexpected path: %s', '<strong>'.htmlspecialchars($row['path']).'</strong>');
+  $message.= '<br>'.l10n('Expected format: %s', UPLOAD_PATH_FORMAT);
+  $message.= '</span>';
+
+  $page['warnings'][] = $message;
+}
+
 $image_file = $row['file'];
 
 // +-----------------------------------------------------------------------+

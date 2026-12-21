@@ -191,7 +191,7 @@ SELECT
     id
   FROM '.IMAGES_TABLE.'
   WHERE storage_category_id IS NULL
-    AND path NOT REGEXP \'/[0-9]{4}/[0-9]{2}/[0-9]{2}/[0-9]{14}-[0-9a-f]{8}[.][a-zA-Z0-9]+$\'
+    AND path NOT REGEXP \''.PATTERN_UPLOAD_PATH.'\'
   ORDER BY id ASC
 ;';
     $image_ids = query2array($query, null, 'id');
@@ -215,7 +215,7 @@ SELECT
       l10n_dec('%d uploaded photo has an unexpected path', '%d uploaded photos have an unexpected path', $nb_images),
       null,
       null,
-      l10n('Expected format: %s', 'YYYY/MM/DD/YYYYMMDDhhmmss-xxxxxxxx.ext')
+      l10n('Expected format: %s', UPLOAD_PATH_FORMAT)
       .'<br>'.
       implode(', ', $links).($nb_images > $max_links ? '...' : '')
       );

@@ -1513,5 +1513,6 @@ $lang['Ignore'] = 'Ignorer';
 $lang['%d ignored anomaly'] = '%d anomalie ignorée';
 $lang['%d ignored anomalies'] = '%d anomalies ignorées';
 $lang['Stop ignoring'] = 'Ne plus ignorer';
+$lang['This photo has an unexpected path: %s'] = 'Cette photo a un chemin inattendu : %s';
 
 // Leave this line empty
