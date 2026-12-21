@@ -104,7 +104,7 @@ $my_base_url = get_root_url().'admin.php?page=';
 
 if (isset($_GET['tab']))
 {
-  check_input_parameter('tab', $_GET, false, '/^(actions|env|sys)$/');
+  check_input_parameter('tab', $_GET, false, '/^(actions|env|sys|anomalies)$/');
   $page['tab'] = $_GET['tab'];
 }
 else
@@ -112,13 +112,25 @@ else
   $page['tab'] = 'actions';
 }
 
+include(PHPWG_ROOT_PATH.'admin/maintenance_'.$page['tab'].'.php');
+
+// The number of anomalies is displayed on the tab. We count them (and so build the
+// tabs) after the actions of the current tab, because they may change this number.
+if ('anomalies' != $page['tab']) // already done in this tab
+{
+  include_once(PHPWG_ROOT_PATH.'admin/include/check_integrity.class.php');
+  include_once(PHPWG_ROOT_PATH.'admin/include/c13y_internal.class.php');
+
+  $c13y = new check_integrity();
+  new c13y_internal(); // add internal checks
+  $c13y->check();
+}
+$page['nb_anomalies'] = count($c13y->get_anomalies());
 
 $tabsheet = new tabsheet();
 $tabsheet->set_id('maintenance');
 $tabsheet->select($page['tab']);
 $tabsheet->assign();
-
-include(PHPWG_ROOT_PATH.'admin/maintenance_'.$page['tab'].'.php');
 
 $template->assign(
   array('ADMIN_PAGE_TITLE' => l10n('Maintenance'))

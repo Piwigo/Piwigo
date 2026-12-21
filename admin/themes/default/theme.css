@@ -5624,6 +5624,11 @@ input[type="text"].dError {border-color:#ff7070; background-color:#FFe5e5;}
   margin-left:5px;
 }
 
+.tabsheet .adminMenubarCounter {
+  padding:1px 6px;
+  font-size:12px;
+}
+
  .content .groups form{
   margin:0;
   margin-top: 115px;

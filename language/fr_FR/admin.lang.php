@@ -1506,5 +1506,12 @@ $lang['Mosaic view'] = 'Vue mosaïque';
 $lang['%d uploaded photo has an unexpected path'] = '%d photo envoyée a un chemin inattendu';
 $lang['%d uploaded photos have an unexpected path'] = '%d photos envoyées ont un chemin inattendu';
 $lang['Expected format: %s'] = 'Format attendu : %s';
+$lang['Anomalies'] = 'Anomalies';
+$lang['Anomalies detected'] = 'Anomalies détectées';
+$lang['No anomaly detected'] = 'Aucune anomalie détectée';
+$lang['Ignore'] = 'Ignorer';
+$lang['%d ignored anomaly'] = '%d anomalie ignorée';
+$lang['%d ignored anomalies'] = '%d anomalies ignorées';
+$lang['Stop ignoring'] = 'Ne plus ignorer';
 
 // Leave this line empty

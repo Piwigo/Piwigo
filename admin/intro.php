@@ -91,6 +91,23 @@ if ($locked_album > 0)
   $page['warnings'][] = $message;
 }
 
+// any anomaly?
+$c13y = new check_integrity();
+new c13y_internal(); // add internal checks
+$c13y->check();
+$nb_anomalies = count($c13y->get_anomalies());
+
+if ($nb_anomalies > 0)
+{
+  $anomalies_url = PHPWG_ROOT_PATH.'admin.php?page=maintenance&amp;tab=anomalies';
+
+  $message = '<a href="'.$anomalies_url.'" class="no-margin"><i class="icon-wrench"></i>';
+  $message.= l10n('Anomalies detected').'</a>';
+  $message.= '<span class="adminMenubarCounter">'.$nb_anomalies.'</span>';
+
+  $page['warnings'][] = $message;
+}
+
 fs_quick_check();
 check_authorized_file_extension_mime_types();
 
@@ -461,13 +478,5 @@ $template->assign('STORAGE_CHART_DATA',$data_storage);
 // +-----------------------------------------------------------------------+
 
 $template->assign_var_from_handle('ADMIN_CONTENT', 'intro');
-
-// Check integrity
-$c13y = new check_integrity();
-// add internal checks
-new c13y_internal();
-// check and display
-$c13y->check();
-$c13y->display();
 
 ?>

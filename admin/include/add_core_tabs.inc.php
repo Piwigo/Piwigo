@@ -190,10 +190,12 @@ function add_core_tabs($sheets, $tab_id)
       $sheets['site_maager'] = array('caption' => '<span class="icon-flow-branch"></span>'.l10n('Site manager'), 'url' => $my_base_url.'site_manager');
       break;
     case 'maintenance':
-      global $my_base_url;
+      global $my_base_url, $page;
       $sheets['actions'] = array('caption' => '<span class="icon-tools"></span>'.l10n('Actions'), 'url' => $my_base_url.'maintenance&tab=actions');
       $sheets['env'] = array('caption' => '<span class="icon-television"></span>'.l10n('Environment'), 'url' => $my_base_url.'maintenance&tab=env');
       $sheets['sys'] = array('caption' => '<span class="icon-pulse"></span>'.l10n('System Activities'), 'url' => $my_base_url.'maintenance&tab=sys');
+      $anomalies_badge = empty($page['nb_anomalies']) ? '' : '<span class="adminMenubarCounter">'.$page['nb_anomalies'].'</span>';
+      $sheets['anomalies'] = array('caption' => '<span class="icon-attention"></span>'.l10n('Anomalies').$anomalies_badge, 'url' => $my_base_url.'maintenance&tab=anomalies');
       break;
   }
 

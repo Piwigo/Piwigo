@@ -20,238 +20,100 @@ class check_integrity
   }
 
   /**
-   * Check integrities
+   * Build the list of anomalies, without the ignored ones
    *
    * @param void
    * @return void
    */
   function check()
   {
-    global $page, $header_notes, $conf;
+    global $conf;
 
-    // Ignore list
+    $this->ignore_list = array();
+    $this->retrieve_list = array();
+    $this->build_ignore_list = array();
+
+    // anomalies are ignored until next Piwigo version
     $conf_c13y_ignore = unserialize($conf['c13y_ignore']);
     if (
           is_array($conf_c13y_ignore) and
           isset($conf_c13y_ignore['version']) and
-          ($conf_c13y_ignore['version'] == PHPWG_VERSION) and
+          (PHPWG_VERSION == $conf_c13y_ignore['version']) and
           is_array($conf_c13y_ignore['list'])
         )
     {
-      $ignore_list_changed = false;
       $this->ignore_list = $conf_c13y_ignore['list'];
     }
-    else
-    {
-      $ignore_list_changed = true;
-      $this->ignore_list = array();
-    }
-
-    // Retrieve list
-    $this->retrieve_list = array();
-    $this->build_ignore_list = array();
 
     trigger_notify('list_check_integrity', $this);
-
-    // Information
-    if (count($this->retrieve_list) > 0)
-    {
-      $header_notes[] = l10n_dec(
-        '%d anomaly has been detected.', '%d anomalies have been detected.',
-        count($this->retrieve_list)
-        );
-    }
-
-    // Treatments
-    if (isset($_POST['c13y_submit_correction']) and isset($_POST['c13y_selection']))
-    {
-      $corrected_count = 0;
-      $not_corrected_count = 0;
-
-      foreach ($this->retrieve_list as $i => $c13y)
-      {
-        if (!empty($c13y['correction_fct']) and
-            $c13y['is_callable'] and
-            in_array($c13y['id'], $_POST['c13y_selection']))
-        {
-          if (is_array($c13y['correction_fct_args']))
-          {
-            $args = $c13y['correction_fct_args'];
-          }
-          else
-          if (!is_null($c13y['correction_fct_args']))
-          {
-            $args = array($c13y['correction_fct_args']);
-          }
-          else
-          {
-            $args = array();
-          }
-          $this->retrieve_list[$i]['corrected'] = call_user_func_array($c13y['correction_fct'], $args);
-
-          if ($this->retrieve_list[$i]['corrected'])
-          {
-            $corrected_count += 1;
-          }
-          else
-          {
-            $not_corrected_count += 1;
-          }
-        }
-      }
-
-      if ($corrected_count > 0)
-      {
-        $page['infos'][] = l10n_dec(
-          '%d anomaly has been corrected.', '%d anomalies have been detected corrected.',
-          $corrected_count
-          );
-      }
-      if ($not_corrected_count > 0)
-      {
-        $page['errors'][] = l10n_dec(
-          '%d anomaly has not been corrected.', '%d anomalies have not been corrected.',
-          $not_corrected_count
-          );
-      }
-    }
-    else
-    {
-      if (isset($_POST['c13y_submit_ignore']) and isset($_POST['c13y_selection']))
-      {
-        $ignored_count = 0;
-
-        foreach ($this->retrieve_list as $i => $c13y)
-        {
-          if (in_array($c13y['id'], $_POST['c13y_selection']))
-          {
-            $this->build_ignore_list[] = $c13y['id'];
-            $this->retrieve_list[$i]['ignored'] = true;
-            $ignored_count += 1;
-          }
-        }
-
-        if ($ignored_count > 0)
-        {
-          $page['infos'][] = l10n_dec(
-            '%d anomaly has been ignored.', '%d anomalies have been ignored.',
-            $ignored_count
-            );
-        }
-      }
-    }
-
-    $ignore_list_changed =
-      (
-        ($ignore_list_changed) or
-        (count(array_diff($this->ignore_list, $this->build_ignore_list)) > 0) or
-        (count(array_diff($this->build_ignore_list, $this->ignore_list)) > 0)
-        );
-
-    if ($ignore_list_changed)
-    {
-      $this->update_conf($this->build_ignore_list);
-    }
   }
 
   /**
-   * Display anomalies list
+   * Returns the anomalies found by function check
    *
-   * @param void
-   * @return void
+   * @return array
    */
-  function display()
+  function get_anomalies()
   {
-    global $template;
+    return $this->retrieve_list;
+  }
 
-    $check_automatic_correction = false;
-    $submit_automatic_correction = false;
-    $submit_ignore = false;
+  /**
+   * Returns the number of anomalies found by function check but ignored
+   *
+   * @return int
+   */
+  function count_ignored()
+  {
+    return count($this->build_ignore_list);
+  }
 
-    if (isset($this->retrieve_list) and count($this->retrieve_list) > 0)
+  /**
+   * Ignore an anomaly, until next Piwigo version
+   *
+   * @param string $id
+   * @return bool false if there is no such anomaly
+   */
+  function ignore_anomaly($id)
+  {
+    foreach ($this->retrieve_list as $anomaly)
     {
-      $template->set_filenames(array('check_integrity' => 'check_integrity.tpl'));
-
-      foreach ($this->retrieve_list as $i => $c13y)
+      if ($id === $anomaly['id'])
       {
-        $can_select = false;
-        $c13y_display = array(
-           'id' => $c13y['id'],
-           'anomaly' => $c13y['anomaly'],
-           'show_ignore_msg' => false,
-           'show_correction_success_fct' => false,
-           'correction_error_fct' => '',
-           'show_correction_fct' => false,
-           'correction_error_fct' => '',
-           'show_correction_bad_fct' => false,
-           'correction_msg' => ''
-          );
-
-        if (isset($c13y['ignored']))
-        {
-          if ($c13y['ignored'])
-          {
-            $c13y_display['show_ignore_msg'] = true;
-          }
-          else
-          {
-            die('$c13y[\'ignored\'] cannot be false');
-          }
-        }
-        else
-        {
-          if (!empty($c13y['correction_fct']))
-          {
-            if (isset($c13y['corrected']))
-            {
-              if ($c13y['corrected'])
-              {
-                $c13y_display['show_correction_success_fct'] = true;
-              }
-              else
-              {
-                $c13y_display['correction_error_fct'] = $this->get_htlm_links_more_info();
-              }
-            }
-            else if ($c13y['is_callable'])
-            {
-              $c13y_display['show_correction_fct'] = true;
-              $template->append('c13y_do_check', $c13y['id']);
-              $submit_automatic_correction = true;
-              $can_select = true;
-            }
-            else
-            {
-              $c13y_display['show_correction_bad_fct'] = true;
-              $can_select = true;
-            }
-          }
-          else
-          {
-            $can_select = true;
-          }
-
-          if (!empty($c13y['correction_msg']) and !isset($c13y['corrected']))
-          {
-            $c13y_display['correction_msg'] = $c13y['correction_msg'];
-          }
-        }
-
-        $c13y_display['can_select'] = $can_select;
-        if ($can_select)
-        {
-          $submit_ignore = true;
-        }
-
-        $template->append('c13y_list', $c13y_display);
+        // The id depends on the language of the administrator, so we only add to the
+        // list: an id not found for the current user may be used by another one.
+        $this->ignore_list[] = $id;
+        $this->update_conf($this->ignore_list);
+        return true;
       }
-
-      $template->assign('c13y_show_submit_automatic_correction', $submit_automatic_correction);
-      $template->assign('c13y_show_submit_ignore', $submit_ignore);
-
-      $template->concat('ADMIN_CONTENT', $template->parse('check_integrity', true));
-
     }
+
+    return false;
+  }
+
+  /**
+   * Run the automatic correction of an anomaly
+   *
+   * @param string $id
+   * @return bool
+   */
+  function correct_anomaly($id)
+  {
+    foreach ($this->retrieve_list as $anomaly)
+    {
+      if ($id === $anomaly['id'] and !empty($anomaly['correction_fct']) and $anomaly['is_callable'])
+      {
+        $args = $anomaly['correction_fct_args'];
+        if (!is_array($args))
+        {
+          $args = is_null($args) ? array() : array($args);
+        }
+
+        return (bool)call_user_func_array($anomaly['correction_fct'], $args);
+      }
+    }
+
+    return false;
   }
 
   /**
@@ -289,11 +151,15 @@ class check_integrity
    */
   function update_conf($conf_ignore_list = array())
   {
+    global $conf;
+
     $conf_c13y_ignore =  array();
     $conf_c13y_ignore['version'] = PHPWG_VERSION;
     $conf_c13y_ignore['list'] = $conf_ignore_list;
-    $query = 'update '.CONFIG_TABLE.' set value =\''.serialize($conf_c13y_ignore).'\'where param = \'c13y_ignore\';';
-    pwg_query($query);
+
+    // $conf must be up to date too, for the next call to function check
+    $conf['c13y_ignore'] = serialize($conf_c13y_ignore);
+    conf_update_param('c13y_ignore', $conf['c13y_ignore']);
   }
 
   /**
