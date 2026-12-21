@@ -95,10 +95,10 @@
 
         <p>
           {if $c13y_show_submit_automatic_correction}
-            <input class="submit" type="submit" value="{'Apply selected corrections'|@translate}" name="Apply selected corrections">
+            <input class="submit" type="submit" value="{'Apply selected corrections'|@translate}" name="c13y_submit_correction">
           {/if}
           {if $c13y_show_submit_ignore}
-            <input class="submit" type="submit" value="{'Ignore selected anomalies'|@translate}" name="Ignore selected anomalies">
+            <input class="submit" type="submit" value="{'Ignore selected anomalies'|@translate}" name="c13y_submit_ignore">
           {/if}
           <input class="submit" type="submit" value="{'Refresh'|@translate}" name="Refresh">
           </p>
