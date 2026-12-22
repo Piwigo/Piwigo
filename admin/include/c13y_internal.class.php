@@ -14,6 +14,7 @@ class c13y_internal
     add_event_handler('list_check_integrity', array(&$this, 'c13y_exif'));
     add_event_handler('list_check_integrity', array(&$this, 'c13y_user'));
     add_event_handler('list_check_integrity', array(&$this, 'c13y_upload_path'));
+    add_event_handler('list_check_integrity', array(&$this, 'c13y_binary_columns'));
   }
 
   /**
@@ -219,6 +220,102 @@ SELECT
       .'<br>'.
       implode(', ', $links).($nb_images > $max_links ? '...' : '')
       );
+  }
+
+  /**
+   * Check that columns declared as "binary" in install/piwigo_structure-mysql.sql
+   * are still case and accent sensitive. A "CONVERT TO CHARACTER SET" silently
+   * applies the collation of the table to all columns.
+   *
+   * @param c13y object
+   * @return void
+   */
+  function c13y_binary_columns($c13y)
+  {
+    $columns = self::get_wrong_binary_columns();
+
+    if (count($columns) > 0)
+    {
+      $names = array();
+      foreach ($columns as $column)
+      {
+        $names[] = $column['TABLE_NAME'].'.'.$column['COLUMN_NAME'];
+      }
+
+      $c13y->add_anomaly(
+        l10n('Some database columns should be case and accent sensitive'),
+        'c13y_internal::c13y_correction_binary_columns',
+        null,
+        implode(', ', $names)
+        );
+    }
+  }
+
+  /**
+   * Returns the columns which should have a binary collation but do not
+   *
+   * @return array of TABLE_NAME, COLUMN_NAME
+   */
+  static function get_wrong_binary_columns()
+  {
+    global $prefixeTable;
+
+    // columns declared as "binary" in install/piwigo_structure-mysql.sql
+    $binary_columns = array(
+      'categories' => 'permalink',
+      'images' => 'file',
+      'old_permalinks' => 'permalink',
+      'plugins' => 'id',
+      'sessions' => 'id',
+      'tags' => 'url_name',
+      'user_feed' => 'id',
+      'user_mail_notification' => 'check_key',
+      'users' => 'username',
+      );
+
+    $clauses = array();
+    foreach ($binary_columns as $table => $column)
+    {
+      $clauses[] = '(TABLE_NAME = \''.pwg_db_real_escape_string($prefixeTable.$table).'\' AND COLUMN_NAME = \''.$column.'\')';
+    }
+
+    $query = '
+SELECT
+    TABLE_NAME AS TABLE_NAME,
+    COLUMN_NAME AS COLUMN_NAME
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND COLLATION_NAME NOT LIKE \'%\\_bin\'
+    AND ('.implode('
+      OR ', $clauses).')
+  ORDER BY TABLE_NAME
+;';
+    return query2array($query);
+  }
+
+  /**
+   * Set a binary collation on columns which should have one. No risk of duplicate
+   * entry on UNIQUE indexes: a binary collation is stricter than the current one.
+   *
+   * @return boolean true if ok else false
+   */
+  static function c13y_correction_binary_columns()
+  {
+    foreach (self::get_wrong_binary_columns() as $column)
+    {
+      list(, $create_table) = pwg_db_fetch_row(pwg_query('SHOW CREATE TABLE `'.$column['TABLE_NAME'].'`;'));
+
+      // `username` varchar(100) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '',
+      $pattern = '/^\s*(`'.$column['COLUMN_NAME'].'` \w+(?:\([^)]*\))?)(?: CHARACTER SET \w+)?(?: COLLATE \w+)?(.*?),?$/m';
+      if (!preg_match($pattern, $create_table, $matches))
+      {
+        return false;
+      }
+
+      pwg_query('ALTER TABLE `'.$column['TABLE_NAME'].'` MODIFY '.$matches[1].' CHARACTER SET utf8mb4 COLLATE utf8mb4_bin'.$matches[2].';');
+    }
+
+    return 0 == count(self::get_wrong_binary_columns());
   }
 
   /**
