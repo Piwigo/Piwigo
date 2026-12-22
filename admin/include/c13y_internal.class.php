@@ -150,13 +150,13 @@ class c13y_internal
     {
       if (!array_key_exists($id, $status))
       {
-        $c13y->add_anomaly(l10n($data['l10n_non_existent']), 'c13y_correction_user',
+        $c13y->add_anomaly(l10n($data['l10n_non_existent']), 'c13y_internal::c13y_correction_user',
           array('id' => $id, 'action' => 'creation'));
       }
       else
       if (!empty($data['status']) and $status[$id] != $data['status'])
       {
-        $c13y->add_anomaly(l10n($data['l10n_bad_status']), 'c13y_correction_user',
+        $c13y->add_anomaly(l10n($data['l10n_bad_status']), 'c13y_internal::c13y_correction_user',
           array('id' => $id, 'action' => 'status'));
       }
     }
@@ -324,7 +324,7 @@ SELECT
    * @param user_id, action
    * @return boolean true if ok else false
    */
-  function c13y_correction_user($id, $action)
+  static function c13y_correction_user($id, $action)
   {
     global $conf, $page;
 
@@ -367,12 +367,23 @@ SELECT
               array(
                 'id'       => $id,
                 'username' => addslashes($name),
-                'password' => $password
+                'password' => is_null($password) ? null : $conf['password_hash']($password)
                 ),
               );
             mass_inserts(USERS_TABLE, array_keys($inserts[0]), $inserts);
 
-            create_user_infos($id);
+            // user_infos may still have a line for this user
+            $query = '
+SELECT
+    COUNT(*)
+  FROM '.USER_INFOS_TABLE.'
+  WHERE user_id = '.$id.'
+;';
+            list($nb_infos) = pwg_db_fetch_row(pwg_query($query));
+            if (0 == $nb_infos)
+            {
+              create_user_infos($id);
+            }
 
             $page['infos'][] = sprintf(l10n('User "%s" created with "%s" like password'), $name, $password);
 
