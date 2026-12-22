@@ -2881,6 +2881,8 @@ function ws_images_setInfo($params, $service)
     'author',
     'comment',
     'level',
+    'latitude',
+    'longitude',
     'date_creation',
     );
 
