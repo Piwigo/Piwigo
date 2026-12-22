@@ -377,11 +377,10 @@ if (userprefs_get_param('show_whats_new_'.$whats_new_major_version, true) and pw
 $release_note_url = PHPWG_URL.'/releases/'.$whats_new_major_version.'.0.0';
 
 $whats_new_imgs = array(
-  // TODO upload the 4 illustrations of version 17 on ressources.piwigo.com
-  '1' => 'https://ressources.piwigo.com/TODO-macadamia.png',
-  '2' => 'https://ressources.piwigo.com/TODO-people.png',
-  '3' => 'https://ressources.piwigo.com/TODO-global-search.png',
-  '4' => 'https://ressources.piwigo.com/TODO-album-mosaic.png',
+  '1' => 'https://ressources.piwigo.com/uploads/c/v/7/cv7jpz6hf8//2026/12/22/20261222131138-df42d7a7.webp',
+  '2' => 'https://ressources.piwigo.com/uploads/c/v/7/cv7jpz6hf8//2026/12/22/20261222131139-31a12439.webp',
+  '3' => 'https://ressources.piwigo.com/uploads/c/v/7/cv7jpz6hf8//2026/12/22/20261222131139-f8ac68aa.webp',
+  '4' => 'https://ressources.piwigo.com/uploads/c/v/7/cv7jpz6hf8//2026/12/22/20261222131139-d6403489.webp',
 );
 
 //If last major update conf is less than a month old then display bell for whats new popin
