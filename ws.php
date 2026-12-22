@@ -64,6 +64,7 @@ function ws_addDefaultMethods( $arr )
 basics, all,<br>
 is_favorite, width, height, hit, file, name, name_raw, comment, comment_raw, date_creation, date_available,<br>
 author, filesize, rating_score, date_metadata_update, latitude, longitude, lastmodified,<br>
+added_by, level, md5sum, rotation, coi, representative_ext,<br>
 page_url, element_url, download_url, derivatives,<br>
 derivatives.&lt;type&gt; for a single size, where type is one of: '.implode(', ', ImageStdParams::get_all_types()).'<br>
 (<b>available_sizes</b> in pwg.session.getStatus lists the sizes enabled on this gallery, a disabled size falls back to the closest enabled one),<br>

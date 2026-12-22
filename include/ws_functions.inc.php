@@ -223,6 +223,7 @@ function ws_std_get_image_display_fields()
     'file', 'name', 'name_raw', 'comment', 'comment_raw', 'date_creation', 'date_available',
     'author', 'filesize', 'rating_score', 'date_metadata_update',
     'latitude', 'longitude', 'lastmodified',
+    'added_by', 'level', 'md5sum', 'rotation', 'coi', 'representative_ext',
     'page_url', 'element_url', 'download_url', 'derivatives',
     'categories', 'tags', 'nb_comments',
     );
@@ -376,6 +377,9 @@ function ws_std_build_images($rows, $display, $caller)
         case 'height':
         case 'hit':
         case 'filesize':
+        case 'added_by':
+        case 'level':
+        case 'rotation':
           if (isset($row[$k]))
           {
             $image[$k] = (int)$row[$k];
@@ -408,6 +412,9 @@ function ws_std_build_images($rows, $display, $caller)
         case 'latitude':
         case 'longitude':
         case 'lastmodified':
+        case 'md5sum':
+        case 'coi':
+        case 'representative_ext':
           $image[$k] = $row[$k];
           break;
 
