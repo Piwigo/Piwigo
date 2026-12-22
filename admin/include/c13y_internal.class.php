@@ -15,6 +15,7 @@ class c13y_internal
     add_event_handler('list_check_integrity', array(&$this, 'c13y_user'));
     add_event_handler('list_check_integrity', array(&$this, 'c13y_upload_path'));
     add_event_handler('list_check_integrity', array(&$this, 'c13y_binary_columns'));
+    add_event_handler('list_check_integrity', array(&$this, 'c13y_auto_increment'));
   }
 
   /**
@@ -316,6 +317,165 @@ SELECT
     }
 
     return 0 == count(self::get_wrong_binary_columns());
+  }
+
+  /**
+   * Check that columns declared as "auto_increment" in
+   * install/piwigo_structure-mysql.sql still are. An incomplete database import
+   * may lose this property. Without it, new lines are created with id=0.
+   *
+   * @param c13y object
+   * @return void
+   */
+  function c13y_auto_increment($c13y)
+  {
+    $names = array(
+      'correctable' => array(),
+      'duplicates' => array(),
+      );
+
+    foreach (self::get_lost_auto_increment_columns() as $column)
+    {
+      $type = $column['has_duplicates'] ? 'duplicates' : 'correctable';
+      $names[$type][] = $column['TABLE_NAME'].'.'.$column['COLUMN_NAME'];
+    }
+
+    if (count($names['correctable']) > 0)
+    {
+      $c13y->add_anomaly(
+        l10n('Some database columns have lost their AUTO_INCREMENT property'),
+        'c13y_internal::c13y_correction_auto_increment',
+        null,
+        implode(', ', $names['correctable'])
+        );
+    }
+
+    if (count($names['duplicates']) > 0)
+    {
+      $c13y->add_anomaly(
+        l10n('Some database columns have lost their AUTO_INCREMENT property'),
+        null,
+        null,
+        implode(', ', $names['duplicates'])
+        .'<br>'.
+        l10n('Impossible automatic correction: several lines have the same identifier')
+        );
+    }
+  }
+
+  /**
+   * Returns the columns which should be AUTO_INCREMENT but are not
+   *
+   * @return array of TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, COLUMN_KEY, has_duplicates
+   */
+  static function get_lost_auto_increment_columns()
+  {
+    global $prefixeTable;
+
+    // columns declared as "auto_increment" in install/piwigo_structure-mysql.sql
+    $auto_increment_columns = array(
+      'activity' => 'activity_id',
+      'categories' => 'id',
+      'comments' => 'id',
+      'groups' => 'id',
+      'history' => 'id',
+      'history_summary' => 'history_summary_id',
+      'image_format' => 'format_id',
+      'image_person' => 'id',
+      'images' => 'id',
+      'persons' => 'id',
+      'search' => 'id',
+      'sites' => 'id',
+      'tags' => 'id',
+      'user_auth_keys' => 'auth_key_id',
+      'users' => 'id',
+      );
+
+    $clauses = array();
+    foreach ($auto_increment_columns as $table => $column)
+    {
+      $clauses[] = '(TABLE_NAME = \''.pwg_db_real_escape_string($prefixeTable.$table).'\' AND COLUMN_NAME = \''.$column.'\')';
+    }
+
+    $query = '
+SELECT
+    TABLE_NAME AS TABLE_NAME,
+    COLUMN_NAME AS COLUMN_NAME,
+    COLUMN_TYPE AS COLUMN_TYPE,
+    COLUMN_KEY AS COLUMN_KEY
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND EXTRA NOT LIKE \'%auto_increment%\'
+    AND ('.implode('
+      OR ', $clauses).')
+  ORDER BY TABLE_NAME
+;';
+    $columns = query2array($query);
+
+    foreach ($columns as $idx => $column)
+    {
+      // lines with id=0 are not a problem, the correction gives them a new id
+      $query = '
+SELECT
+    `'.$column['COLUMN_NAME'].'`
+  FROM `'.$column['TABLE_NAME'].'`
+  WHERE `'.$column['COLUMN_NAME'].'` != 0
+  GROUP BY `'.$column['COLUMN_NAME'].'`
+  HAVING COUNT(*) > 1
+  LIMIT 1
+;';
+      $columns[$idx]['has_duplicates'] = ('PRI' != $column['COLUMN_KEY'] and count(query2array($query)) > 0);
+    }
+
+    return $columns;
+  }
+
+  /**
+   * Restore the AUTO_INCREMENT property, and the primary key if it was lost too.
+   * The database server gives a new id to lines with id=0.
+   *
+   * @return boolean true if ok else false
+   */
+  static function c13y_correction_auto_increment()
+  {
+    foreach (self::get_lost_auto_increment_columns() as $column)
+    {
+      if ($column['has_duplicates'])
+      {
+        continue;
+      }
+
+      $query = '
+ALTER TABLE `'.$column['TABLE_NAME'].'`
+  MODIFY `'.$column['COLUMN_NAME'].'` '.$column['COLUMN_TYPE'].' NOT NULL AUTO_INCREMENT';
+
+      if ('PRI' != $column['COLUMN_KEY'])
+      {
+        $query.= ',
+  ADD PRIMARY KEY (`'.$column['COLUMN_NAME'].'`)';
+      }
+
+      pwg_query($query.'
+;');
+
+      if (CATEGORIES_TABLE == $column['TABLE_NAME'])
+      {
+        // uppercats and global_rank of albums which had id=0 are wrong
+        update_uppercats();
+        update_global_rank();
+        invalidate_user_cache();
+      }
+    }
+
+    foreach (self::get_lost_auto_increment_columns() as $column)
+    {
+      if (!$column['has_duplicates'])
+      {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   /**

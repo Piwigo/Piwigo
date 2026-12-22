@@ -1515,5 +1515,7 @@ $lang['%d ignored anomalies'] = '%d anomalies ignorées';
 $lang['Stop ignoring'] = 'Ne plus ignorer';
 $lang['This photo has an unexpected path: %s'] = 'Cette photo a un chemin inattendu : %s';
 $lang['Some database columns should be case and accent sensitive'] = 'Des colonnes de la base de données devraient être sensibles à la casse et aux accents';
+$lang['Some database columns have lost their AUTO_INCREMENT property'] = 'Certaines colonnes de la base de données ont perdu leur propriété AUTO_INCREMENT';
+$lang['Impossible automatic correction: several lines have the same identifier'] = 'Correction automatique impossible : plusieurs lignes ont le même identifiant';
 
 // Leave this line empty
