@@ -780,6 +780,7 @@ DELETE
  *    @option int per_page
  *    @option int page
  *    @option string order
+ *    @option string display
  */
 function ws_users_favorites_getList($params, &$service)
 {
@@ -809,30 +810,20 @@ SELECT
       ).'
     '.$order_by.'
 ;';
-  $images = array();
-  $result = pwg_query($query);
-  while ($row = pwg_db_fetch_assoc($result))
-  {
-    $image = array();
+  $rows = query2array($query);
 
-    foreach (array('id', 'width', 'height', 'hit') as $k)
-    {
-      if (isset($row[$k]))
-      {
-        $image[$k] = (int)$row[$k];
-      }
-    }
+  $count = count($rows);
+  $rows = array_slice($rows, $params['per_page']*$params['page'], $params['per_page']);
 
-    foreach (array('file', 'name', 'comment', 'date_creation', 'date_available') as $k)
-    {
-      $image[$k] = $row[$k];
-    }
-
-    $images[] = array_merge($image, ws_std_get_urls($row));
-  }
-
-  $count = count($images);
-  $images = array_slice($images, $params['per_page']*$params['page'], $params['per_page']);
+  // historical response: this method does not return is_favorite
+  $images = ws_std_build_images(
+    $rows,
+    ws_std_parse_image_display(
+      $params['display'],
+      array_diff(ws_std_get_image_basics_fields(), array('is_favorite'))
+      ),
+    __FUNCTION__
+    );
 
   return array(
     'paging' => new PwgNamedStruct(

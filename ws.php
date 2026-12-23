@@ -422,8 +422,9 @@ categories, tags (all the tags of the image, same format as pwg.images.getInfo),
                                 'type'=>WS_TYPE_INT|WS_TYPE_POSITIVE),
         'order' =>        array('default'=>null,
                                 'info'=>'id, file, name, hit, rating_score, date_creation, date_available, random'),
-        ), $f_params),
-      'Returns elements for the corresponding tags. Fill at least tag_id, tag_url_name or tag_name.',
+        ), $f_params, $display_params),
+      'Returns elements for the corresponding tags. Fill at least tag_id, tag_url_name or tag_name.'.$display_description.'
+<br>For this method, "basics" also returns <b>tags</b>, limited to the requested tags. Add "tags" to get all the tags of the image. <b>rank</b> is always returned.',
       $ws_functions_root . 'pwg.tags.php'
     );
 
@@ -1454,7 +1455,7 @@ enabled_high, registration_date, registration_date_string, registration_date_sin
   $service->addMethod(
       'pwg.users.favorites.getList',
       'ws_users_favorites_getList',
-      array(
+      array_merge(array(
         'per_page' => array(
           'default'=>100,
           'maxValue'=>$conf['ws_max_images_per_page'],
@@ -1468,8 +1469,9 @@ enabled_high, registration_date, registration_date_string, registration_date_sin
           'default'=>null,
           'info'=>'id, file, name, hit, rating_score, date_creation, date_available, random'
         )
-      ),
-      'Returns the favorite images of the current user.',
+      ), $display_params),
+      'Returns the favorite images of the current user.'.$display_description.'
+<br>For this method, "basics" does not return <b>is_favorite</b>.',
       $ws_functions_root . 'pwg.users.php'
     );
 
