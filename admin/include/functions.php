@@ -2521,7 +2521,6 @@ function fetchRemote($src, &$dest, $get_data=array(), $post_data=array(), $user_
     $content = @curl_exec($ch);
     $header_length = @curl_getinfo($ch, CURLINFO_HEADER_SIZE);
     $status = @curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    @curl_close($ch);
     if ($content !== false and $status >= 200 and $status < 400)
     {
       if (preg_match('/Location:\s+?(.+)/', substr($content, 0, $header_length), $m))
