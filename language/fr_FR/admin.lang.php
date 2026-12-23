@@ -1516,6 +1516,8 @@ $lang['Stop ignoring'] = 'Ne plus ignorer';
 $lang['This photo has an unexpected path: %s'] = 'Cette photo a un chemin inattendu : %s';
 $lang['Some database columns should be case and accent sensitive'] = 'Des colonnes de la base de données devraient être sensibles à la casse et aux accents';
 $lang['Some database columns have lost their AUTO_INCREMENT property'] = 'Certaines colonnes de la base de données ont perdu leur propriété AUTO_INCREMENT';
+$lang['Some database tables should use the InnoDB storage engine'] = 'Des tables de la base de données devraient utiliser le moteur de stockage InnoDB';
+$lang['Some database tables should use the utf8mb4 character set'] = 'Des tables de la base de données devraient utiliser le jeu de caractères utf8mb4';
 $lang['Impossible automatic correction: several lines have the same identifier'] = 'Correction automatique impossible : plusieurs lignes ont le même identifiant';
 
 // Leave this line empty

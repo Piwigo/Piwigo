@@ -16,6 +16,8 @@ class c13y_internal
     add_event_handler('list_check_integrity', array(&$this, 'c13y_upload_path'));
     add_event_handler('list_check_integrity', array(&$this, 'c13y_binary_columns'));
     add_event_handler('list_check_integrity', array(&$this, 'c13y_auto_increment'));
+    add_event_handler('list_check_integrity', array(&$this, 'c13y_tables_engine'));
+    add_event_handler('list_check_integrity', array(&$this, 'c13y_tables_charset'));
   }
 
   /**
@@ -476,6 +478,167 @@ ALTER TABLE `'.$column['TABLE_NAME'].'`
     }
 
     return true;
+  }
+
+  /**
+   * Check that Piwigo tables use the InnoDB storage engine. Typically, importing
+   * an old dump creates MyISAM tables.
+   *
+   * @since 17
+   * @param c13y object
+   * @return void
+   */
+  function c13y_tables_engine($c13y)
+  {
+    $tables = self::get_wrong_engine_tables();
+
+    if (count($tables) > 0)
+    {
+      $c13y->add_anomaly(
+        l10n('Some database tables should use the InnoDB storage engine'),
+        'c13y_internal::c13y_correction_tables_engine',
+        null,
+        implode(', ', $tables)
+        );
+    }
+  }
+
+  /**
+   * Check that Piwigo tables, and all their text columns, use the utf8mb4
+   * character set. No automatic correction: the conversion may create duplicate
+   * entries on UNIQUE indexes and must keep the binary columns, see
+   * install/db/184-database.php
+   *
+   * @since 17
+   * @param c13y object
+   * @return void
+   */
+  function c13y_tables_charset($c13y)
+  {
+    $tables_clause = self::get_piwigo_tables_clause();
+
+    // MEMORY tables are not converted by the upgrade to Piwigo 17
+    $query = '
+SELECT
+    TABLE_NAME AS TABLE_NAME,
+    TABLE_COLLATION AS TABLE_COLLATION
+  FROM information_schema.TABLES
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_TYPE = \'BASE TABLE\'
+    AND '.$tables_clause.'
+    AND ENGINE != \'MEMORY\'
+  ORDER BY TABLE_NAME
+;';
+    $collation_of = query2array($query, 'TABLE_NAME', 'TABLE_COLLATION');
+
+    $query = '
+SELECT
+    DISTINCT TABLE_NAME AS TABLE_NAME
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND '.$tables_clause.'
+    AND CHARACTER_SET_NAME != \'utf8mb4\'
+;';
+    $tables_with_wrong_columns = query2array($query, null, 'TABLE_NAME');
+
+    $tables = array();
+    foreach ($collation_of as $table => $collation)
+    {
+      if (0 !== strpos((string)$collation, 'utf8mb4_') or in_array($table, $tables_with_wrong_columns))
+      {
+        $tables[] = $table;
+      }
+    }
+
+    if (count($tables) > 0)
+    {
+      $c13y->add_anomaly(
+        l10n('Some database tables should use the utf8mb4 character set'),
+        null,
+        null,
+        implode(', ', $tables)
+        .'<br>'.
+        $c13y->get_htlm_links_more_info()
+        );
+    }
+  }
+
+  /**
+   * Returns the SQL clause, on information_schema, to select the tables of Piwigo
+   * (core and plugins). Same rules as install/db/184-database.php: without table
+   * prefix, tables of plugins can't be distinguished from the tables of another
+   * application, unless the database is declared as dedicated to Piwigo.
+   *
+   * @since 17
+   * @return string
+   */
+  static function get_piwigo_tables_clause()
+  {
+    global $conf, $prefixeTable;
+
+    if ('' !== $prefixeTable)
+    {
+      // no LIKE, "_" is a wildcard
+      return 'LEFT(TABLE_NAME, '.strlen($prefixeTable).') = \''.pwg_db_real_escape_string($prefixeTable).'\'';
+    }
+
+    if ($conf['db_dedicated_to_piwigo'])
+    {
+      return '1=1';
+    }
+
+    // core tables, from the installation structure
+    preg_match_all(
+      '/CREATE TABLE `piwigo_(\w+)`/',
+      file_get_contents(PHPWG_ROOT_PATH.'install/piwigo_structure-mysql.sql'),
+      $matches
+      );
+
+    return 'TABLE_NAME IN (\''.implode('\', \'', $matches[1]).'\')';
+  }
+
+  /**
+   * Returns the tables of Piwigo which should use the InnoDB storage engine but
+   * do not. Other engines (MEMORY...) are a choice of the plugin.
+   *
+   * @since 17
+   * @return string[]
+   */
+  static function get_wrong_engine_tables()
+  {
+    $query = '
+SELECT
+    TABLE_NAME AS TABLE_NAME
+  FROM information_schema.TABLES
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_TYPE = \'BASE TABLE\'
+    AND '.self::get_piwigo_tables_clause().'
+    AND ENGINE IN (\'MyISAM\', \'Aria\')
+  ORDER BY TABLE_NAME
+;';
+    return query2array($query, null, 'TABLE_NAME');
+  }
+
+  /**
+   * Convert tables to InnoDB
+   *
+   * @since 17
+   * @return boolean true if ok else false
+   */
+  static function c13y_correction_tables_engine()
+  {
+    // the conversion of a big history table may be long
+    @set_time_limit(0);
+
+    foreach (self::get_wrong_engine_tables() as $table)
+    {
+      pwg_query('ALTER TABLE `'.$table.'` ENGINE=InnoDB, ROW_FORMAT=DYNAMIC;');
+
+      // index statistics are not refreshed by the conversion
+      pwg_query('ANALYZE TABLE `'.$table.'`;');
+    }
+
+    return 0 == count(self::get_wrong_engine_tables());
   }
 
   /**
