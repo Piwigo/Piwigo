@@ -414,6 +414,12 @@ function autoupdate_plugin(&$plugin)
     // which happens for each "version=auto" plugin on each page load.
     if ($new_version != $old_version)
     {
+      // Compiled templates may contain the output of prefilters from the previous version of the
+      // plugin. The global $template is not available yet and we can't wait for it: the script may
+      // end before (redirection, authentication failure...) and the purge would never be done.
+      $purge_template = new Template();
+      $purge_template->delete_compiled_templates();
+
       $query = '
 UPDATE '. PLUGINS_TABLE .'
   SET version = "'. $plugin['version'] .'"
