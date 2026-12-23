@@ -5,6 +5,7 @@
 <meta name="apple-itunes-app" content="app-id=472225196">
 {/if}
 <meta charset="{$CONTENT_ENCODING}">
+<meta name="referrer" content="same-origin">
 <meta name="generator" content="Piwigo (aka PWG), see piwigo.org">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
