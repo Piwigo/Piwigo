@@ -135,6 +135,25 @@ SELECT data
 }
 
 /**
+ * Called by PHP session manager when session.use_strict_mode is enabled (default
+ * since PHP 8.6), tells if the session id sent by the browser is a known one. If
+ * not, PHP generates a new session id.
+ *
+ * @since 17
+ * @param string $session_id
+ * @return bool
+ */
+function pwg_session_validate_id($session_id)
+{
+  $query = '
+SELECT id
+  FROM '.SESSIONS_TABLE.'
+  WHERE id = \''.pwg_db_real_escape_string(get_remote_addr_session_hash().$session_id).'\'
+;';
+  return pwg_db_num_rows(pwg_query($query)) > 0;
+}
+
+/**
  * Called by PHP session manager, writes data in the sessions table.
  *
  * @param string $session_id

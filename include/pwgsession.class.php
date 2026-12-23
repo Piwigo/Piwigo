@@ -30,4 +30,16 @@ class PwgSession implements SessionHandlerInterface {
   {
     return pwg_session_gc();
   }
+
+  // create_sid and validateId are expected since PHP 8.6 (required in PHP 9)
+  // https://github.com/Piwigo/Piwigo/issues/2641
+  public function create_sid(): string
+  {
+    return session_create_id();
+  }
+
+  public function validateId(string $id): bool
+  {
+    return pwg_session_validate_id($id);
+  }
 }
