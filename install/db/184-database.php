@@ -194,6 +194,13 @@ foreach ($tables as $table)
     continue;
   }
 
+  // MEMORY is a choice of the plugin, for temporary data which should not be
+  // written on disk
+  if ('memory' == strtolower((string)$table['ENGINE']))
+  {
+    continue;
+  }
+
   $needs_engine = ('innodb' != strtolower((string)$table['ENGINE']));
   $needs_charset = (
     in_array($name, $tables_old_charset)
