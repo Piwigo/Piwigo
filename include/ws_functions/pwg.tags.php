@@ -65,6 +65,46 @@ function ws_tags_getAdminList($params, &$service)
 }
 
 /**
+ * Is there at least one unknown tag in the tags requested to
+ * pwg.tags.getImages?
+ *
+ * @since 17
+ * @param mixed[] $params
+ *    @option int[] tag_id (optional)
+ *    @option string[] tag_url_name (optional)
+ *    @option string[] tag_name (optional)
+ * @param int[] $found_tag_ids
+ * @return bool
+ */
+function ws_tags_has_unknown_tag($params, $found_tag_ids)
+{
+  if (count(array_diff($params['tag_id'], $found_tag_ids)) > 0)
+  {
+    return true;
+  }
+
+  // one query per name: the comparison depends on the collation (case,
+  // accents), only the database can do it
+  foreach ($params['tag_url_name'] as $url_name)
+  {
+    if (0 == count(find_tags(array(), array($url_name))))
+    {
+      return true;
+    }
+  }
+
+  foreach ($params['tag_name'] as $name)
+  {
+    if (0 == count(find_tags(array(), array(), array($name))))
+    {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * API method
  * Returns a list of images for tags
  * @param mixed[] $params
@@ -84,11 +124,16 @@ function ws_tags_getImages($params, &$service)
   $tags_by_id = array();
   foreach ($tags as $tag)
   {
-    $tags['id'] = (int)$tag['id'];
-    $tags_by_id[ $tag['id'] ] = $tag;
+    $tags_by_id[ (int)$tag['id'] ] = $tag;
   }
   unset($tags);
   $tag_ids = array_keys($tags_by_id);
+
+  // no image can have all the requested tags if one of them does not exist
+  if ($params['tag_mode_and'] and ws_tags_has_unknown_tag($params, $tag_ids))
+  {
+    $tag_ids = array();
+  }
 
   $where_clauses = ws_std_image_sql_filter($params);
   if (!empty($where_clauses))
