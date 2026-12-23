@@ -407,7 +407,7 @@ function autoupdate_plugin(&$plugin)
       $classname = str_replace('-', '_', $classname);
 
       $plugin_maintain = new $classname($plugin['id']);
-      $plugin_maintain->update($plugin['version'], $fs_version, $page['errors']);
+      $plugin_maintain->update($old_version, $fs_version, $page['errors']);
     }
 
     // update database (only on production). We want to avoid registering an "auto" to "auto" update,
