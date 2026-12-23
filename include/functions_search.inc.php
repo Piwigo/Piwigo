@@ -1711,11 +1711,12 @@ WHERE ('. implode("\n OR ",$clauses) .')';
 
     if (!empty($tag_ids))
     {
+      // duplicates are removed in PHP: with GROUP BY or DISTINCT, MySQL/MariaDB
+      // may scan the whole primary key instead of using the index on tag_id
       $query = '
 SELECT image_id FROM '.IMAGE_TAG_TABLE.'
-  WHERE tag_id IN ('.implode(',',$tag_ids).')
-  GROUP BY image_id';
-      $qsr->tag_iids[$i] = query2array($query, null, 'image_id');
+  WHERE tag_id IN ('.implode(',',$tag_ids).')';
+      $qsr->tag_iids[$i] = array_unique(query2array($query, null, 'image_id'));
       if ($expr->stoken_modifiers[$i]&QST_NOT)
         $not_ids = array_merge($not_ids, $tag_ids);
       else
