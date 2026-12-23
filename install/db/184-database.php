@@ -281,6 +281,10 @@ foreach ($tables as $table)
       $done = true;
       $converted++;
 
+      // without fresh index statistics, the optimizer may choose very slow
+      // plans until the next restart of the database server
+      $upgrade184_query('ANALYZE TABLE `'.$name.'`;');
+
       if ($try_collation != $collation)
       {
         $warnings[] = $name.': duplicate entries with '.$collation.', converted with '.$try_collation.' instead';
