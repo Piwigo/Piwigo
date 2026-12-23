@@ -304,6 +304,12 @@ function get_image_ids_for_tags($tag_ids, $mode='AND', $extra_images_where_sql='
     return array();
   }
 
+  // One join per tag: the database starts with the tag having the fewest images
+  // instead of reading all the images of all the tags. The number of joins is
+  // limited: above 61 tables, the query would fail.
+  $tag_ids = array_unique($tag_ids);
+  $use_joins = ('AND' == $mode and count($tag_ids) > 1 and count($tag_ids) <= 10);
+
   $query = '
 SELECT id
   FROM '.IMAGES_TABLE.' i ';
@@ -314,9 +320,22 @@ SELECT id
     INNER JOIN '.IMAGE_CATEGORY_TABLE.' ic ON id=ic.image_id';
   }
 
-  $query.= '
+  if ($use_joins)
+  {
+    foreach (array_values($tag_ids) as $idx => $tag_id)
+    {
+      $query.= '
+    INNER JOIN '.IMAGE_TAG_TABLE.' it'.$idx.' ON id=it'.$idx.'.image_id AND it'.$idx.'.tag_id='.$tag_id;
+    }
+    $query.= '
+    WHERE 1=1';
+  }
+  else
+  {
+    $query.= '
     INNER JOIN '.IMAGE_TAG_TABLE.' it ON id=it.image_id
     WHERE tag_id IN ('.implode(',', $tag_ids).')';
+  }
 
   if ($use_permissions)
   {
@@ -333,7 +352,7 @@ SELECT id
   $query.= (empty($extra_images_where_sql) ? '' : " \nAND (".$extra_images_where_sql.')').'
   GROUP BY id';
   
-  if ($mode=='AND' and count($tag_ids)>1)
+  if ('AND' == $mode and !$use_joins and count($tag_ids) > 1)
   {
     $query .= '
   HAVING COUNT(DISTINCT tag_id)='.count($tag_ids);
