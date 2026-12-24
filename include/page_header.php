@@ -19,6 +19,15 @@ if (defined('IN_ADMIN') and IN_ADMIN)
   $show_mobile_app_banner = conf_get_param('show_mobile_app_banner_in_admin', true);
 }
 
+// argument passed to the iOS app when the Smart App Banner is tapped:
+// the gallery URL, plus the username of the logged-in user (not for guests)
+global $user;
+$app_argument = get_absolute_root_url();
+if (!is_a_guest())
+{
+  $app_argument.= '?username='.rawurlencode($user['username']);
+}
+
 $template->assign(
   array(
     'GALLERY_TITLE' =>
@@ -47,6 +56,7 @@ $template->assign(
     'LEVEL_SEPARATOR' => $conf['level_separator'],
 
     'SHOW_MOBILE_APP_BANNER' => $show_mobile_app_banner,
+    'APP_ARGUMENT' => $app_argument,
 
     'BODY_CLASSES' => $page['body_classes'],
 
