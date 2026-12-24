@@ -2651,6 +2651,7 @@ function send_piwigo_infos()
       'php_datetime' => date("Y-m-d H:i:s"),
       'db_datetime' => $db_current_date,
       'graphics_library' => get_graphics_library(),
+      'sodium' => extension_loaded('sodium') ? 'yes' : 'no',
     ),
     'general_stats' => get_pwg_general_statitics(),
   );
