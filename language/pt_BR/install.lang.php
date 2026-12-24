@@ -52,3 +52,13 @@ $lang['You can download the config file and upload it to local/config directory 
 $lang['localhost or other, supplied by your host provider'] = 'localhost ou outro, fornecido pelo seu provedor de hospedagem';
 $lang['You may referer to your hosting provider\'s support and see how you could switch to PHP 5 by yourself.'] = 'Você deve entrar em contato com o suporte do seu provedor e ver como você poderia mudar para PHP 5.3 por conta própria.';
 $lang['PHP version %s required (you are running on PHP %s)'] = 'É necessária a versão do %s do PHP (você está executando o PHP %s)';
+$lang['A Piwigo is already installed in this database with this prefix'] = 'Um Piwigo já está instalado neste banco de dados com este prefixo.';
+$lang['GD or ImageMagick is needed to resize photos'] = 'É necessário usar GD ou ImageMagick para redimensionar fotos.';
+$lang['Invalid language'] = 'Idioma inválido';
+$lang['Letters, digits, _ and $ only, 20 characters at most, not starting with a digit'] = 'Somente letras, dígitos, _ e $, no máximo 20 caracteres, não iniciando com um dígito.';
+$lang['MySQL %s required (this server runs %s)'] = 'MySQL %s necessário (este servidor executa %s)';
+$lang['PHP extension "%s" is not loaded'] = 'A extensão PHP "%s" não está carregada.';
+$lang['PHP extension enabled'] = 'Extensão PHP habilitada';
+$lang['Technical requirements'] = 'Requisitos técnicos';
+$lang['compatible'] = 'compatível';
+$lang['directory is writable'] = 'O diretório é gravável';
