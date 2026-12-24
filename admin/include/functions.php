@@ -2555,6 +2555,14 @@ function fetchRemote($src, &$dest, $get_data=array(), $post_data=array(), $user_
     }
   }
 
+  // the fsockopen method below is not encrypted: never use it for an HTTPS URL.
+  // If the previous methods have failed, it may precisely be because of an
+  // invalid certificate.
+  if (0 === stripos($src, 'https://'))
+  {
+    return false;
+  }
+
   // Try fsockopen to read remote file
   $src = parse_url($src);
   $host = $src['host'];
