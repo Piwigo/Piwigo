@@ -34,7 +34,7 @@ class check_integrity
     $this->build_ignore_list = array();
 
     // anomalies are ignored until next Piwigo version
-    $conf_c13y_ignore = unserialize($conf['c13y_ignore']);
+    $conf_c13y_ignore = safe_unserialize($conf['c13y_ignore']);
     if (
           is_array($conf_c13y_ignore) and
           isset($conf_c13y_ignore['version']) and

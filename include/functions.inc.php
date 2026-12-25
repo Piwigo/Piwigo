@@ -1671,10 +1671,15 @@ function conf_get_param($param, $default_value=null)
  * @since 2.7
  *
  * @param array|string $value
- * @return array
+ * @return array|false false if the string is empty or invalid
  */
 function safe_unserialize($value)
 {
+  if ('' === $value)
+  {
+    // same result as unserialize, without the warning raised by PHP 8.6
+    return false;
+  }
   if (is_string($value))
   {
     return unserialize($value);

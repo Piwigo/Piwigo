@@ -376,6 +376,11 @@ function send_derivative($expires)
 
 function safe_unserialize($value)
 {
+  if ('' === $value)
+  {
+    // same result as unserialize, without the warning raised by PHP 8.6
+    return false;
+  }
   if (is_string($value))
   {
     return unserialize($value);
