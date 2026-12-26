@@ -22,12 +22,13 @@ jQuery().ready(function(){ldelim}
     <td>{'Actions'|@translate}</td>
   </tr>
 </thead>
+{* in the title, texts are escaped twice, because clueTip displays them as HTML *}
 {foreach from=$languages item=language name=languages_loop}
   <tr class="{if $smarty.foreach.languages_loop.index is odd}row1{else}row2{/if}">
-    <td><a href="{$language.EXT_URL}" class="externalLink cluetip" title="{$language.EXT_NAME}|{$language.EXT_DESC|@htmlspecialchars|@nl2br}">{$language.EXT_NAME}</a></td>
-    <td style="text-align:center;"><a href="{$language.EXT_URL}" class="externalLink cluetip" title="{$language.EXT_NAME}|{$language.VER_DESC|@htmlspecialchars|@nl2br}">{$language.VERSION}</a></td>
+    <td><a href="{$language.EXT_URL}" class="externalLink cluetip" title="{$language.EXT_NAME|escape:'html'|escape:'html'}|{$language.EXT_DESC|escape:'html'|@nl2br|escape:'html'}">{$language.EXT_NAME|escape:'html'}</a></td>
+    <td style="text-align:center;"><a href="{$language.EXT_URL}" class="externalLink cluetip" title="{$language.EXT_NAME|escape:'html'|escape:'html'}|{$language.VER_DESC|escape:'html'|@nl2br|escape:'html'}">{$language.VERSION|escape:'html'}</a></td>
     <td>{$language.DATE}</td>
-    <td>{$language.AUTHOR}</td>
+    <td>{$language.AUTHOR|escape:'html'}</td>
     <td style="text-align:center;"><a href="{$language.URL_INSTALL}">{'Install'|@translate}</a>
       / <a href="{$language.URL_DOWNLOAD}">{'Download'|@translate}</a>
     </td>

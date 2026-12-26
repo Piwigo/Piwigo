@@ -219,8 +219,8 @@ $("#update_all").click(function() {
             {$extension.EXT_NAME}
           </div>
           <div class="pluginDesc" id="desc_{$extension.ID}">
-            <span class="plugin-version plugin-version-old icon-flow-branch" title="{"Current Version"|@translate}">{$extension.CURRENT_VERSION}</span> <i class="icon-right"></i> <span class="plugin-version icon-flow-branch" title="{"New Version"|@translate}">{$extension.NEW_VERSION}</span>
-            <div class="plugin-revision-info"><span>{$extension.REV_DESC}</span></div>
+            <span class="plugin-version plugin-version-old icon-flow-branch" title="{"Current Version"|@translate}">{$extension.CURRENT_VERSION}</span> <i class="icon-right"></i> <span class="plugin-version icon-flow-branch" title="{"New Version"|@translate}">{$extension.NEW_VERSION|escape:'html'}</span>
+            <div class="plugin-revision-info"><span>{$extension.REV_DESC|escape:'html'}</span></div>
             <a href='{$extension.EXT_URL}' target="_blank" class="plugin-update-link icon-info-circled-1">{'More information'|@translate}</a>
           </div>
           <div class="pluginActions">

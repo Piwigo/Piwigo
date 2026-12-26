@@ -54,7 +54,8 @@ $(function () {
     })
 
     $(".buttonInstall").each(function () {
-        let plugin_name = $(this).closest(".pluginBox").data('name');
+        // the title of the confirm box is displayed as HTML
+        let plugin_name = $('<span>').text($(this).closest(".pluginBox").data('name')).html();
         $(this).pwg_jconfirm_follow_href({
             alert_title: str_install_title.replace("%s", plugin_name),
             alert_confirm: str_confirm_msg,
@@ -296,8 +297,8 @@ $(function () {
     // Crop the names of plugins if there are too long
     $('.pluginName span').each((i,el) => {
         let name = $(el)
-        if (name.html().length > 30) {
-            name.html(name.html().slice(0,30) + '...');
+        if (name.text().length > 30) {
+            name.text(name.text().slice(0,30) + '...');
         }
     })
 

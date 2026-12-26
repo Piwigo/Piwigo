@@ -203,9 +203,9 @@ if ($conf['show_piwigo_latest_news'])
     $page['messages'][] = sprintf(
       '%s <a href="%s" title="%s" target="_blank"><i class="icon-bell"></i>%s</a>',
       l10n('Latest Piwigo news'),
-      $latest_news['url'],
+      htmlspecialchars($latest_news['url']),
       time_since($latest_news['posted_on'], 'year').' ('.$latest_news['posted'].')',
-      $latest_news['subject']
+      htmlspecialchars($latest_news['subject'])
     );
   }
 }

@@ -135,24 +135,24 @@ const str_from_begining = "{"since the beginning"|@translate}";
 <div class="pluginBox pluginBigBox" id="plugin_{$plugin.ID}"
   data-id="{$plugin.ID}"
   data-date="{$plugin.ID}"
-  data-name="{$plugin.EXT_NAME}"
+  data-name="{$plugin.EXT_NAME|escape:'html'}"
   data-revision="{$plugin.REVISION_DATE}"
   data-downloads="{$plugin.DOWNLOADS}"
-  data-author="{$plugin.AUTHOR}"
-  data-tags="{$plugin.TAGS|join:", "}"
+  data-author="{$plugin.AUTHOR|escape:'html'}"
+  data-tags="{$plugin.TAGS|join:", "|escape:'html'}"
 >
   <div class="pluginContent">
     <div class="pluginImage">
       {if $plugin.SCREENSHOT == ''}
         <span class="noImage {$color_tab[$plugin.ID%5]}"><i class="icon-puzzle"></i></span>
       {else}
-        <span class="screenshot" style="background-image: url({$plugin.SCREENSHOT});"></span>
+        <span class="screenshot" style="background-image: url({$plugin.SCREENSHOT|escape:'html'});"></span>
       {/if}
     </div>
     <div class="pluginInfo">
       <div>
         <div class="pluginName">
-          <span title="{$plugin.EXT_NAME}">{$plugin.EXT_NAME}</span>
+          <span title="{$plugin.EXT_NAME|escape:'html'}">{$plugin.EXT_NAME|escape:'html'}</span>
           <i class="certification tiptip" data-certification={$plugin.CERTIFICATION}
             {if $plugin.CERTIFICATION == 3}
               title="{'This plugin have been updated recently'|@translate}"
@@ -167,7 +167,7 @@ const str_from_begining = "{"since the beginning"|@translate}";
             {/if}
           ></i>
         </div>
-        <div class="pluginAuthorVersion">{'by %s'|@translate:$plugin.AUTHOR}</div>
+        <div class="pluginAuthorVersion">{'by %s'|@translate:$plugin.AUTHOR|escape:'html'}</div>
       </div>
 
       <div>
@@ -184,7 +184,7 @@ const str_from_begining = "{"since the beginning"|@translate}";
           </div>
         {/if}
         <div class="pluginDownload tiptip" title="{$plugin.DOWNLOADS} {'Downloads'|@translate}"><i class="icon-download">{$plugin.DOWNLOADS}</i></div>
-        <div class="pluginVersion tiptip" title="{$plugin.REVISION_FORMATED_DATE}"><i class="icon-flow-branch"></i>{'Version %s'|@translate:$plugin.VERSION}</div>
+        <div class="pluginVersion tiptip" title="{$plugin.REVISION_FORMATED_DATE}"><i class="icon-flow-branch"></i>{'Version %s'|@translate:$plugin.VERSION|escape:'html'}</div>
         <a class="pluginLink" href="{$plugin.EXT_URL}"><i class="icon-link"></i>{'Website'|@translate}</a>
       </div>
 
@@ -193,13 +193,14 @@ const str_from_begining = "{"since the beginning"|@translate}";
       </div>
     </div>
     <div class="pluginMoreInfo">
-      <div class="pluginTags tiptip" title="{'Tags'|@translate} : {$plugin.TAGS|join:", "}">
+      {* escaped twice, because tipTip displays the title as HTML *}
+      <div class="pluginTags tiptip" title="{'Tags'|@translate} : {$plugin.TAGS|join:", "|escape:'html'|escape:'html'}">
       {foreach from=$plugin.TAGS key=tag_id item=tag_label}
-        <span data-id="{$tag_id}">{$tag_label}</span>
+        <span data-id="{$tag_id}">{$tag_label|escape:'html'}</span>
       {/foreach}
       </div>
       <div class="pluginDesc" >
-      {$plugin.BIG_DESC|@nl2br}
+      {$plugin.BIG_DESC|escape:'html'|@nl2br}
       </div>
     </div>
   </div>
