@@ -441,7 +441,7 @@ DELETE FROM '. PLUGINS_TABLE .'
 
     $versions_to_check = array();
     $url = PEM_URL . '/api/get_version_list.php?category_id='. $conf['pem_plugins_category'] .'&format=php';
-    if (fetchRemote($url, $result) and $pem_versions = @unserialize($result))
+    if (fetchRemote($url, $result) and $pem_versions = @unserialize($result, array('allowed_classes' => false)))
     {
       $i = 0;
 
@@ -542,7 +542,7 @@ DELETE FROM '. PLUGINS_TABLE .'
     }
     if (fetchRemote($url, $result, $get_data))
     {
-      $pem_plugins = @unserialize($result);
+      $pem_plugins = @unserialize($result, array('allowed_classes' => false));
       if (!is_array($pem_plugins))
       {
         return false;
@@ -595,7 +595,7 @@ DELETE FROM '. PLUGINS_TABLE .'
 
     if (fetchRemote($url, $result, $get_data))
     {
-      $pem_plugins = @unserialize($result);
+      $pem_plugins = @unserialize($result, array('allowed_classes' => false));
       if (!is_array($pem_plugins))
       {
         return false;

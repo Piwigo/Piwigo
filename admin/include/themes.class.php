@@ -492,7 +492,7 @@ SELECT
     $version = PHPWG_VERSION;
     $versions_to_check = array();
     $url = PEM_URL . '/api/get_version_list.php';
-    if (fetchRemote($url, $result, $get_data) and $pem_versions = @unserialize($result))
+    if (fetchRemote($url, $result, $get_data) and $pem_versions = @unserialize($result, array('allowed_classes' => false)))
     {
       if (!preg_match('/^\d+\.\d+\.\d+$/', $version))
       {
@@ -545,7 +545,7 @@ SELECT
     }
     if (fetchRemote($url, $result, $get_data))
     {
-      $pem_themes = @unserialize($result);
+      $pem_themes = @unserialize($result, array('allowed_classes' => false));
       if (!is_array($pem_themes))
       {
         return false;

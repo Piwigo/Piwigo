@@ -216,7 +216,7 @@ UPDATE '.USER_INFOS_TABLE.'
     $version = PHPWG_VERSION;
     $versions_to_check = array();
     $url = PEM_URL . '/api/get_version_list.php';
-    if (fetchRemote($url, $result, $get_data) and $pem_versions = @unserialize($result))
+    if (fetchRemote($url, $result, $get_data) and $pem_versions = @unserialize($result, array('allowed_classes' => false)))
     {
       if (!preg_match('/^\d+\.\d+\.\d+$/', $version))
       {
@@ -269,7 +269,7 @@ UPDATE '.USER_INFOS_TABLE.'
 
     if (fetchRemote($url, $result, $get_data))
     {
-      $pem_languages = @unserialize($result);
+      $pem_languages = @unserialize($result, array('allowed_classes' => false));
       if (!is_array($pem_languages))
       {
         return false;

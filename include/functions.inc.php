@@ -2732,7 +2732,7 @@ SELECT
   // $conf['pem_plugins_category'] = 12;
   // $conf['pem_themes_category'] = 10;
   $url = PEM_URL . '/api/get_extension_list.php';
-  if (fetchRemote($url, $result) and $pem_extensions = @unserialize($result))
+  if (fetchRemote($url, $result) and $pem_extensions = @unserialize($result, array('allowed_classes' => false)))
   {
     $official_exts = array();
     foreach ($pem_extensions as $eid => $ext)

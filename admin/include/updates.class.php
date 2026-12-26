@@ -281,7 +281,7 @@ class updates
     // Retrieve PEM versions
     $versions_to_check = array();
     $url = PEM_URL . '/api/get_version_list.php';
-    if (fetchRemote($url, $result, $get_data) and $pem_versions = @unserialize($result))
+    if (fetchRemote($url, $result, $get_data) and $pem_versions = @unserialize($result, array('allowed_classes' => false)))
     {
       if (!preg_match('/^\d+\.\d+\.\d+$/', $version))
       {
@@ -333,7 +333,7 @@ class updates
 
     if (fetchRemote($url, $result, $get_data, $post_data))
     {
-      $pem_exts = @unserialize($result);
+      $pem_exts = @unserialize($result, array('allowed_classes' => false));
       if (!is_array($pem_exts))
       {
         return false;
@@ -542,7 +542,7 @@ class updates
       {
         $chunk_num++;
         if (@fetchRemote(PHPWG_URL.'/download/dlcounter.php?code='.$dl_code.'&chunk_num='.$chunk_num, $result)
-          and $input = @unserialize($result))
+          and $input = @unserialize($result, array('allowed_classes' => false)))
         {
           if (0 == $input['remaining'])
           {
