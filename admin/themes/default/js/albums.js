@@ -564,17 +564,27 @@ function openDeleteAlbumPopIn(cat_to_delete) {
     $(".DeleteIconTitle span").html(delete_album_with_subs.replace("%s", () => escapeHtml(node.name)).replace("%d", getAllSubAlbumsFromNode(node, nb_sub_cats)));
   }
 
+  $(".DeleteAlbumErrors").hide();
+
   // Actually delete
   $(".DeleteAlbumSubmit").unbind("click").on("click", function () {
+    $(".DeleteAlbumErrors").hide();
+
     $.ajax({
       url: "ws.php?format=json&method=pwg.categories.delete",
       type: "POST",
+      dataType: "json",
       data: {
         category_id: cat_to_delete,
         photo_deletion_mode: $("input[name=photo_deletion_mode]:checked").val(),
         pwg_token: pwg_token,
       },
-      success: function (raw_data) {
+      success: function (data) {
+        if ('ok' != data.stat) {
+          $(".DeleteAlbumErrors").text(data.message).show();
+          return;
+        }
+
         parentOfDeletedNode = node.parent
         $('.tree').tree('removeNode', node);
 
@@ -602,7 +612,10 @@ function openDeleteAlbumPopIn(cat_to_delete) {
         closeDeleteAlbumPopIn();
       },
       error: function(message) {
+        // timeout, PHP fatal error (possibly with HTTP code 200) or anything
+        // else which is not valid JSON
         console.log(message);
+        $(".DeleteAlbumErrors").text(str_album_deletion_not_confirmed).show();
       }
     });
   })

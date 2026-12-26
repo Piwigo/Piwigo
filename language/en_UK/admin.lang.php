@@ -1512,5 +1512,6 @@ $lang['Some database columns have lost their AUTO_INCREMENT property'] = 'Some d
 $lang['Some database tables should use the InnoDB storage engine'] = 'Some database tables should use the InnoDB storage engine';
 $lang['Some database tables should use the utf8mb4 character set'] = 'Some database tables should use the utf8mb4 character set';
 $lang['Impossible automatic correction: several lines have the same identifier'] = 'Impossible automatic correction: several lines have the same identifier';
+$lang['The server did not confirm the deletion. Reload the page in a few minutes: if the album is still there, delete it again to finish.'] = 'The server did not confirm the deletion. Reload the page in a few minutes: if the album is still there, delete it again to finish.';
 
 // Leave this line empty

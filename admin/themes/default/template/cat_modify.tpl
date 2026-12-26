@@ -9,6 +9,7 @@
 const has_images_associated_outside = '{"delete album and all %d photos, even the %d associated to other albums"|@translate|escape:javascript}';
 const has_images_becomming_orphans = '{'delete album and the %d orphan photos'|@translate|escape:javascript}';
 const has_images_recursives = '{'delete only album, not photos'|@translate|escape:javascript}';
+const str_album_deletion_not_confirmed = '{'The server did not confirm the deletion. Reload the page in a few minutes: if the album is still there, delete it again to finish.'|@translate|escape:javascript}';
 const cat_nav = '{$CATEGORIES_NAV|escape:javascript}';
 const album_id = {$CAT_ID}
 var parent_album = {$PARENT_CAT_ID}

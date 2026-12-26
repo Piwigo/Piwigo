@@ -230,9 +230,10 @@ jQuery(document).ready(function() {
             let deletionMode = $('input[name="deletion-mode"]:checked').val();
             delete_album(deletionMode)
             .then(()=>window.location.href = u_delete)
-            .catch((err)=> {
-              this.close()
-              console.log(err)
+            .catch((message)=> {
+              this.hideLoading()
+              this.$content.find('.cat-delete-error').remove()
+              $('<div class="cat-delete-error icon-red-error icon-cancel"></div>').text(message).prependTo(this.$content)
             })
             return false
           },
@@ -250,16 +251,25 @@ jQuery(document).ready(function() {
       $.ajax({
         url: "ws.php?format=json&method=pwg.categories.delete",
         type: "POST",
+        dataType: "json",
         data: {
           category_id: album_id,
           photo_deletion_mode: photo_deletion_mode,
           pwg_token : pwg_token,
         },
-        success: function (raw_data) {
-          res()
+        success: function (data) {
+          if ('ok' == data.stat) {
+            res()
+          }
+          else {
+            rej(data.message)
+          }
         },
         error: function(message) {
-          rej(message)
+          // timeout, PHP fatal error (possibly with HTTP code 200) or anything
+          // else which is not valid JSON
+          console.log(message);
+          rej(str_album_deletion_not_confirmed)
         }
       });
     })
