@@ -692,6 +692,11 @@ function delete_orphans_block(blockSize) {
       block_size: blockSize
     },
     success:function(data) {
+      if ('ok' != data.stat) {
+        display_orphans_deletion_error(data.message);
+        return;
+      }
+
       jQuery('#orphans_to_delete').html(data.result.nb_orphans);
 
       var percent_remaining = Number(
@@ -700,7 +705,11 @@ function delete_orphans_block(blockSize) {
       var percent_done = 100 - percent_remaining;
       jQuery('#orphans_deleted').html(percent_done);
 
-      if (data.result.nb_orphans > 0) {
+      if (data.result.nb_orphans > 0 && 0 == data.result.nb_deleted) {
+        // a file can't be deleted, the next call would fail the same way
+        display_orphans_deletion_error(lang.noPhotoDeleted);
+      }
+      else if (data.result.nb_orphans > 0) {
         delete_orphans_block();
       }
       else {
@@ -713,8 +722,18 @@ function delete_orphans_block(blockSize) {
       }
     },
     error:function(XMLHttpRequest) {
-      jQuery('#orphans_deletion').hide();
-      jQuery('#orphans_deletion_error').show().html('error '+XMLHttpRequest.status+' : '+XMLHttpRequest.statusText);
+      // HTTP code 200 means the answer is not valid JSON, because of a PHP
+      // warning for example
+      display_orphans_deletion_error(
+        200 == XMLHttpRequest.status
+        ? lang.errorOccurred
+        : 'error '+XMLHttpRequest.status+' : '+XMLHttpRequest.statusText
+      );
     }
   });
+}
+
+function display_orphans_deletion_error(message) {
+  jQuery('#orphans_deletion').hide();
+  jQuery('#orphans_deletion_error').text(message).show();
 }

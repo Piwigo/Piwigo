@@ -17,6 +17,8 @@ var lang = {
 	AreYouSure: "{'Are you sure?'|translate|escape:'javascript'}",
 	confirmDeletion: "{'You need to confirm deletion'|translate|escape:'javascript'}",
 	selectField: "{'Select at least one field'|translate|escape:'javascript'}",
+	noPhotoDeleted: "{'No photo can be deleted'|translate|escape:'javascript'}",
+	errorOccurred: "{'An error has occured'|translate|escape:'javascript'}",
   generateMsg: "{'Generate multiple size images'|@translate}"
 };
 
