@@ -528,6 +528,11 @@ function triggerDeleteAlbum(cat_id) {
     },
     success: function (raw_data) {
       let data = JSON.parse(raw_data).result[0]
+
+      // forget what was displayed and selected for the previous album
+      $(".deleteAlbumOptions li").show();
+      $("input[name=photo_deletion_mode][value=no_delete]").prop("checked", true);
+
       if (data.nb_images_recursive == 0) {
         $(".deleteAlbumOptions").hide();
       } else {
