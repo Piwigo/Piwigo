@@ -263,6 +263,28 @@ function delete_elements($ids, $physical_deletion=false)
   {
     return 0;
   }
+
+  // Files are removed before the database rows. With many photos, PHP may be
+  // interrupted (timeout) in between, leaving photos without files. Working by
+  // blocks limits the inconsistency to the block being processed.
+  $block_size = 100;
+  if ($physical_deletion and count($ids) > $block_size)
+  {
+    $nb_deleted = 0;
+    foreach (array_chunk($ids, $block_size) as $block_ids)
+    {
+      $nb_deleted_in_block = delete_elements($block_ids, true);
+      $nb_deleted += $nb_deleted_in_block;
+
+      if ($nb_deleted_in_block < count($block_ids))
+      {
+        // a file could not be removed, no need to go further
+        break;
+      }
+    }
+    return $nb_deleted;
+  }
+
   trigger_notify('begin_delete_elements', $ids);
 
   if ($physical_deletion)
