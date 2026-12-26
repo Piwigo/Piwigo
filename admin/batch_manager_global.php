@@ -396,15 +396,18 @@ DELETE
 
   else if ('delete_derivatives' == $action && !empty($_POST['del_derivatives_type']))
   {
-    $query='SELECT path,representative_ext FROM '.IMAGES_TABLE.'
-  WHERE id IN ('.implode(',', $collection).')';
-    $result = pwg_query($query);
-    while ($info = pwg_db_fetch_assoc($result))
+    $query = '
+SELECT
+    path,
+    representative_ext
+  FROM '.IMAGES_TABLE.'
+  WHERE id IN ('.implode(',', $collection).')
+;';
+    $elements = query2array($query);
+
+    foreach ($_POST['del_derivatives_type'] as $type)
     {
-      foreach( $_POST['del_derivatives_type'] as $type)
-      {
-        delete_element_derivatives($info, $type);
-      }
+      delete_derivatives_of_elements($elements, $type);
     }
   }
 

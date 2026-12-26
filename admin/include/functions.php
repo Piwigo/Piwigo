@@ -166,6 +166,7 @@ function delete_element_files($ids)
   }
 
   $new_ids = array();
+  $deleted_rows = array();
   $formats_of = array();
 
   $query = '
@@ -234,7 +235,7 @@ SELECT
 
     if ($ok)
     {
-      delete_element_derivatives($row);
+      $deleted_rows[] = $row;
       $new_ids[] = $row['id'];
     }
     else
@@ -242,6 +243,9 @@ SELECT
       break;
     }
   }
+
+  delete_derivatives_of_elements($deleted_rows);
+
   return $new_ids;
 }
 
@@ -3167,30 +3171,68 @@ function clear_derivative_cache_rec($path, $pattern)
  */
 function delete_element_derivatives($infos, $type='all')
 {
-  $path = $infos['path'];
-  if (!empty($infos['representative_ext']))
+  delete_derivatives_of_elements(array($infos), $type);
+}
+
+/**
+ * Deletes derivatives of several elements. Each derivatives directory is read
+ * only once, whatever the number of elements it contains.
+ *
+ * @param array $elements each element has keys 'path' and 'representative_ext'
+ * @param string $type 'all' or a derivative type, such as IMG_MEDIUM
+ */
+function delete_derivatives_of_elements($elements, $type='all')
+{
+  // list the source filenames, grouped by directory
+  $filenames_in = array();
+
+  foreach ($elements as $element)
   {
-    $path = original_to_representative( $path, $infos['representative_ext']);
-  }
-  if (substr_compare($path, '../', 0, 3)==0)
-  {
-    $path = substr($path, 3);
-  }
-  $dot = strrpos($path, '.');
-  if ($type=='all')
-  {
-    $pattern = '-*';
-  }
-  else
-  {
-    $pattern = '-'.derivative_to_url($type).'*';
-  }
-  $path = substr_replace($path, $pattern, $dot, 0);
-  if ( ($glob=glob(PHPWG_ROOT_PATH.PWG_DERIVATIVE_DIR.$path)) !== false)
-  {
-    foreach( $glob as $file)
+    $path = $element['path'];
+    if (!empty($element['representative_ext']))
     {
-      @unlink($file);
+      $path = original_to_representative($path, $element['representative_ext']);
+    }
+    if (0 === strpos($path, '../'))
+    {
+      $path = substr($path, 3);
+    }
+
+    $filenames_in[ dirname($path) ][ basename($path) ] = true;
+  }
+
+  // "photo-me.jpg" is the medium size of "photo.jpg"
+  $prefix = '-'.('all' == $type ? '' : derivative_to_url($type));
+
+  foreach ($filenames_in as $dir => $filenames)
+  {
+    $derivatives_dir = PHPWG_ROOT_PATH.PWG_DERIVATIVE_DIR.$dir;
+    if (!is_dir($derivatives_dir) or false === ($handle = opendir($derivatives_dir)))
+    {
+      continue;
+    }
+
+    $files_to_delete = array();
+    while (false !== ($file = readdir($handle)))
+    {
+      $dash = strrpos($file, '-');
+      $dot = strrpos($file, '.');
+      if (false === $dash or false === $dot or $dot < $dash)
+      {
+        continue;
+      }
+
+      $source_filename = substr($file, 0, $dash).substr($file, $dot);
+      if (isset($filenames[$source_filename]) and $dash === strpos($file, $prefix, $dash))
+      {
+        $files_to_delete[] = $file;
+      }
+    }
+    closedir($handle);
+
+    foreach ($files_to_delete as $file)
+    {
+      @unlink($derivatives_dir.'/'.$file);
     }
   }
 }
