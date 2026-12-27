@@ -134,6 +134,7 @@ var createGroup = function(group) {
   newgroup.find(".group_number_users").html(group.nb_users+" " + ((group.nb_users > 1)? str_members_default:str_member_default));
   newgroup.find(".group_name-editable").html(group.name);
   newgroup.find(".manage-permissions").attr("href", "admin.php?page=group_perm&group_id="+group.id)
+  newgroup.find(".group-activity").attr("href", "admin.php?page=user_activity&group="+group.id);
   hideAddGroupForm();
 
   //Setup the icon color
