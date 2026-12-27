@@ -253,6 +253,29 @@ $template->assign(array(
 );
 
 // +-----------------------------------------------------------------------+
+// | Database server version                                               |
+// +-----------------------------------------------------------------------+
+
+// The administration of the previous version only checks the PHP version before
+// it overwrites the files, so the user may discover the problem here. It must be
+// checked before any change in the database: going back to the previous version
+// then only requires to put its files back.
+if (!is_null(pwg_db_get_version_requirement_failure()))
+{
+  $template->assign(
+    'database_too_old',
+    // same message as in the installation, already translated
+    l10n(
+      'MySQL %s required (this server runs %s)',
+      REQUIRED_MYSQL_VERSION.' / MariaDB '.REQUIRED_MARIADB_VERSION,
+      pwg_get_db_version()
+      )
+    );
+  $template->pparse('upgrade');
+  exit();
+}
+
+// +-----------------------------------------------------------------------+
 // | Remote sites are not compatible with Piwigo 2.4+                      |
 // +-----------------------------------------------------------------------+
 

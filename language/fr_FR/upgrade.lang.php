@@ -27,4 +27,7 @@ $lang['Only thumbnails prefix and webmaster mail address have been saved from pr
 $lang['In <i>%s</i>, before <b>?></b>, insert:'] = 'Dans le fichier <i>%s</i>, avant <b>?></b>, insérez:';
 $lang['As a precaution, following themes have been deactivated. You must check for themes upgrade before reactiving them:'] = 'Par précaution, les thèmes suivants ont été désactivés. Vérifiez s\'il existe des mises à jour avant de les réactiver:';
 $lang['Discover what\'s new in Piwigo %s'] = 'Quoi de neuf dans cette version %s ?';
+$lang['The upgrade has not started and your database has not been changed. You can either:'] = 'La mise à jour n\'a pas commencé et votre base de données n\'a pas été modifiée. Vous pouvez au choix :';
+$lang['upgrade your database server, or ask your hosting provider to do it, then reload this page'] = 'mettre à jour votre serveur de base de données, ou demander à votre hébergeur de le faire, puis recharger cette page';
+$lang['go back to your previous version of Piwigo, by copying its files over the current ones, without deleting anything'] = 'revenir à votre version précédente de Piwigo, en copiant ses fichiers par-dessus les fichiers actuels, sans rien supprimer';
 ?>

@@ -128,6 +128,14 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus {
   padding-bottom:5px;
 }
 
+.database_too_old_solutions {
+  text-align:left;
+}
+
+.database_too_old_solutions li {
+  margin-bottom:10px;
+}
+
 </style>
 {/literal}
 <title>Piwigo {$RELEASE} - {'Upgrade'|@translate}</title>
@@ -137,6 +145,24 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus {
 <div id="the_page">
 <div id="theHeader"></div>
 <div id="content" class="content">
+
+{if isset($database_too_old)}
+<h2>{'Version'|@translate} {$RELEASE} - {'Upgrade'|@translate}</h2>
+
+<div class="errors">
+  <ul>
+    <li>{$database_too_old|escape}</li>
+  </ul>
+</div>
+
+<fieldset>
+<p>{'The upgrade has not started and your database has not been changed. You can either:'|@translate}</p>
+<ul class="database_too_old_solutions">
+  <li>{'upgrade your database server, or ask your hosting provider to do it, then reload this page'|@translate}</li>
+  <li>{'go back to your previous version of Piwigo, by copying its files over the current ones, without deleting anything'|@translate}</li>
+</ul>
+</fieldset>
+{/if}
 
 {if isset($introduction)}
 <h2>{'Version'|@translate} {$RELEASE} - {'Upgrade'|@translate}</h2>
