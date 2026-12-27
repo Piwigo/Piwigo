@@ -2884,9 +2884,38 @@ function ws_images_setInfo($params, $service)
     'date_creation',
     );
 
+  $has_coordinates = (isset($params['latitude']) or isset($params['longitude']));
+
   // check parameters before changing anything, so that a call never changes
   // some images and then fails
-  foreach ($info_columns as $key)
+  if ($has_coordinates)
+  {
+    // one coordinate without the other is meaningless. Both can be empty, to
+    // remove the coordinates.
+    if (
+      !isset($params['latitude']) or !isset($params['longitude'])
+      or ('' === $params['latitude']) != ('' === $params['longitude'])
+      )
+    {
+      return new PwgError(WS_ERR_INVALID_PARAM, 'latitude and longitude must be given together');
+    }
+
+    foreach (array('latitude' => 90, 'longitude' => 180) as $key => $max)
+    {
+      if ('' !== $params[$key])
+      {
+        if (abs($params[$key]) > $max)
+        {
+          return new PwgError(WS_ERR_INVALID_PARAM, $key.' must be between -'.$max.' and '.$max);
+        }
+
+        // as a string, because mass_updates() may consider float 0 as empty
+        $params[$key] = sprintf('%.6F', $params[$key]);
+      }
+    }
+  }
+
+  foreach (array_merge($info_columns, array('latitude', 'longitude')) as $key)
   {
     if (isset($params[$key]))
     {
@@ -2998,6 +3027,21 @@ SELECT id
         {
           $update[$key] = $params[$key];
         }
+      }
+    }
+
+    if ($has_coordinates)
+    {
+      // latitude and longitude are changed together. No use of empty(), because
+      // 0 is a valid coordinate.
+      if (
+        'replace' == $params['single_value_mode']
+        or !isset($image_row['latitude'])
+        or !isset($image_row['longitude'])
+        )
+      {
+        $update['latitude'] = $params['latitude'];
+        $update['longitude'] = $params['longitude'];
       }
     }
 

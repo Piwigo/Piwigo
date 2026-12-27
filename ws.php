@@ -953,6 +953,12 @@ categories, tags (all the tags of the image, same format as pwg.images.getInfo),
         'level' =>          array('default'=>null,
                                   'maxValue'=>max($conf['available_permission_levels']),
                                   'type'=>WS_TYPE_INT|WS_TYPE_POSITIVE),
+        'latitude' =>       array('default'=>null,
+                                  'type'=>WS_TYPE_FLOAT,
+                                  'info'=>'between -90 and 90, to be used with longitude'),
+        'longitude' =>      array('default'=>null,
+                                  'type'=>WS_TYPE_FLOAT,
+                                  'info'=>'between -180 and 180, to be used with latitude'),
         'single_value_mode' =>    array('default'=>'fill_if_empty'),
         'multiple_value_mode' =>  array('default'=>'append'),
         'pwg_token' => array('flags'=>WS_PARAM_OPTIONAL),
@@ -960,7 +966,8 @@ categories, tags (all the tags of the image, same format as pwg.images.getInfo),
       'Changes properties of an image, or of several images at once.
 <br>With several <b>image_id</b>, the same values are applied to all images (as the global mode of the batch manager): <b>single_value_mode</b> and <b>multiple_value_mode</b> are evaluated image by image, <b>file</b> is not allowed. All images must exist, otherwise nothing is changed.
 <br><b>single_value_mode</b> can be "fill_if_empty" (only use the input value if the corresponding values is currently empty) or "replace"
-(overwrite any existing value) and applies to single values properties like name/author/date_creation/comment.
+(overwrite any existing value) and applies to single values properties like name/author/date_creation/comment/latitude/longitude.
+<br><b>latitude</b> and <b>longitude</b> must be given together. Use "replace" and empty values to remove the coordinates.
 <br><b>multiple_value_mode</b> can be "append" (no change on existing values, add the new values) or "replace" and applies to multiple values properties like tag_ids/categories.
 <br><b>pwg_token</b> required if you want to use HTML in name/comment/author.',
       $ws_functions_root . 'pwg.images.php',
