@@ -1510,3 +1510,6 @@ $lang['Expected format: %s'] = 'Erwartetes Format: %s';
 $lang['Ignore'] = 'Ignorieren';
 $lang['No anomaly detected'] = 'Keine Anomalie nachgewiesen';
 $lang['Stop ignoring'] = 'Hör auf zu ignorieren';
+$lang['Some database tables should use the InnoDB storage engine'] = 'Einige Datenbanktabellen sollten die InnoDB-Speicher-Engine verwenden';
+$lang['Some database tables should use the utf8mb4 character set'] = 'Einige Datenbanktabellen sollten den utf8mb4-Zeichensatz verwenden';
+$lang['The server did not confirm the deletion. Reload the page in a few minutes: if the album is still there, delete it again to finish.'] = 'Der Server hat das Löschen nicht bestätigt. Laden Sie die Seite in wenigen Minuten neu: Wenn das Album noch da ist, löschen Sie es erneut, um es zu beenden.';
