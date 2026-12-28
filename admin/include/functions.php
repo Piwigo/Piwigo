@@ -691,7 +691,8 @@ function save_categories_order($categories)
     if (is_array($category))
     {
       $id = $category['id'];
-      $id_uppercat = $category['id_uppercat'];
+      // root albums have a NULL id_uppercat, not usable as an array key since PHP 8.5
+      $id_uppercat = $category['id_uppercat'] ?? '';
 
       if (!isset($current_rank_for_id_uppercat[$id_uppercat]))
       {
