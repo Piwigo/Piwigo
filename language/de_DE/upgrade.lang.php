@@ -24,3 +24,6 @@ $lang['As a precaution, following plugins have been deactivated. You must check 
 $lang['In <i>%s</i>, before <b>?></b>, insert:'] = 'In der Datei <i>%s</i> vor <b>?></b> Folgendes einfügen:';
 $lang['As a precaution, following themes have been deactivated. You must check for themes upgrade before reactiving them:'] = 'Als Vorsichtsmaßnahme wurden folgende Themes deaktiviert. Überprüfen Sie, ob Themes-Aktualisierungen verfügbar sind, bevor Sie die Themes erneut aktivieren:';
 $lang['Discover what\'s new in Piwigo %s'] = 'Entdecke die Neuigkeiten in Piwigo %s';
+$lang['The upgrade has not started and your database has not been changed. You can either:'] = 'Das Upgrade wurde nicht gestartet und Ihre Datenbank wurde nicht geändert. Sie können entweder:';
+$lang['go back to your previous version of Piwigo, by copying its files over the current ones, without deleting anything'] = 'Gehen Sie zurück zu Ihrer vorherigen Version von Piwigo, indem Sie seine Dateien über die aktuellen kopieren, ohne etwas zu löschen';
+$lang['upgrade your database server, or ask your hosting provider to do it, then reload this page'] = 'Aktualisieren Sie Ihren Datenbankserver oder bitten Sie Ihren Hosting-Provider, dies zu tun, und laden Sie diese Seite neu';

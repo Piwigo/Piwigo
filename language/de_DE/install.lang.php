@@ -53,3 +53,13 @@ $lang['You may referer to your hosting provider\'s support and see how you could
 $lang['localhost or other, supplied by your host provider'] = '\'localhost\' oder Name des DB-Servers, bereitgestellt durch Ihren Hosting-Provider';
 $lang['Password ']['confirm'] = 'Kennwort [Bestätigung]';
 $lang['PHP version %s required (you are running on PHP %s)'] = 'PHP-Version %s benötigt (Aktuelle PHP-Version: %s)';
+$lang['A Piwigo is already installed in this database with this prefix'] = 'Ein Piwigo ist bereits in dieser Datenbank mit diesem Präfix installiert';
+$lang['GD or ImageMagick is needed to resize photos'] = 'GD oder ImageMagick wird benötigt, um die Größe von Fotos zu ändern';
+$lang['Invalid language'] = 'Ungültige Sprache';
+$lang['Letters, digits, _ and $ only, 20 characters at most, not starting with a digit'] = 'Buchstaben, Ziffern, _ und nur $, höchstens 20 Zeichen, beginnend nicht mit einer Ziffer';
+$lang['MySQL %s required (this server runs %s)'] = 'MySQL %s erforderlich (dieser Server läuft %s)';
+$lang['PHP extension "%s" is not loaded'] = 'Die PHP-Erweiterung "%s" wird nicht geladen';
+$lang['PHP extension enabled'] = 'PHP-Erweiterung aktiviert';
+$lang['Technical requirements'] = 'Technische Anforderungen';
+$lang['compatible'] = 'kompatibel';
+$lang['directory is writable'] = 'Verzeichnis ist beschreibbar';
