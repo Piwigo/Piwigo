@@ -427,6 +427,15 @@ function ws_session_getStatus($params, &$service)
     $res['available_sizes'] = array_keys(ImageStdParams::get_defined_type_map());
   }
 
+  // no rating settings for Piwigo Remote Sync, whatever its version: it does not
+  // support receiving new fields (see above)
+  if (!preg_match('#^(PiwigoRemoteSync|Apache-HttpClient/)#', $_SERVER['HTTP_USER_AGENT'] ?? ''))
+  {
+    // same rule as in rate_picture
+    $res['can_rate'] = ($conf['rate'] and ($conf['rate_anonymous'] or is_autorize_status(ACCESS_CLASSIC)));
+    $res['rate_items'] = array_values($conf['rate_items']);
+  }
+
   if (is_admin())
   {
     $res['upload_file_types'] = implode(
