@@ -545,6 +545,11 @@ SELECT COUNT(rate) AS count, ROUND(AVG(rate),2) AS average
 		$rating['count'] = (int)$row['count'];
 	}
 
+  // rate given by the current user, null if the user has not rated the photo
+  include_once(PHPWG_ROOT_PATH.'include/functions_rate.inc.php');
+  $user_rates = get_user_rates(array($image_row['id']));
+  $image_row['user_rate'] = $user_rates[ $image_row['id'] ] ?? null;
+
   //---------------------------------------------------------- related comments
   $related_comments = array();
 

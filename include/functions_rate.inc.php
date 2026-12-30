@@ -110,6 +110,51 @@ INSERT
   return update_rating_score($image_id);
 }
 
+/**
+ * Returns the rates given by the current user on a set of images. Images not
+ * rated by the user are left out (0 is a valid rate).
+ *
+ * @since 17
+ * @param int[] $image_ids
+ * @return int[] image_id => rate
+ */
+function get_user_rates($image_ids)
+{
+  global $conf, $user;
+
+  $user_anonymous = !is_autorize_status(ACCESS_CLASSIC);
+
+  if (0 == count($image_ids) or !$conf['rate'] or ($user_anonymous and !$conf['rate_anonymous']))
+  {
+    return array();
+  }
+
+  $query = '
+SELECT
+    element_id,
+    rate
+  FROM '.RATE_TABLE.'
+  WHERE element_id IN ('.implode(',', $image_ids).')
+    AND user_id = '.$user['id'];
+
+  if ($user_anonymous)
+  {
+    // same rule as in rate_picture: guests are identified by their IP address
+    $ip_components = explode('.', $_SERVER['REMOTE_ADDR']);
+    if (3 < count($ip_components))
+    {
+      array_pop($ip_components);
+    }
+    $query.= '
+    AND anonymous_id = \''.implode('.', $ip_components).'\'';
+  }
+
+  $query.= '
+;';
+
+  return array_map('intval', query2array($query, 'element_id', 'rate'));
+}
+
 
 /**
  * Update images.rating_score field.

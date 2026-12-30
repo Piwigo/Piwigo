@@ -221,7 +221,7 @@ function ws_std_get_image_display_fields()
     'is_favorite',
     'id', 'width', 'height', 'hit',
     'file', 'name', 'name_raw', 'comment', 'comment_raw', 'date_creation', 'date_available',
-    'author', 'filesize', 'rating_score', 'date_metadata_update',
+    'author', 'filesize', 'rating_score', 'user_rate', 'date_metadata_update',
     'latitude', 'longitude', 'lastmodified',
     'added_by', 'level', 'md5sum', 'rotation', 'coi', 'representative_ext',
     'page_url', 'element_url', 'download_url', 'derivatives',
@@ -334,6 +334,13 @@ function ws_std_build_images($rows, $display, $caller)
     $favorite_ids = get_user_favorites();
   }
 
+  $user_rates = array();
+  if (isset($fields['user_rate']))
+  {
+    include_once(PHPWG_ROOT_PATH.'include/functions_rate.inc.php');
+    $user_rates = get_user_rates(array_column($rows, 'id'));
+  }
+
   $need_urls = false;
   foreach (array('page_url', 'element_url', 'download_url', 'derivatives') as $k)
   {
@@ -370,6 +377,11 @@ function ws_std_build_images($rows, $display, $caller)
       {
         case 'is_favorite':
           $image[$k] = isset($favorite_ids[ $row['id'] ]);
+          break;
+
+        // null if the user has not rated the photo
+        case 'user_rate':
+          $image[$k] = $user_rates[ $row['id'] ] ?? null;
           break;
 
         case 'id':
