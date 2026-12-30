@@ -135,7 +135,7 @@ class Logger
         return;
       }
 
-      if (($this->_fileHandle = fopen($this->options['filePath'], 'a')) != false)
+      if (($this->_fileHandle = @fopen($this->options['filePath'], 'a')) != false)
       {
         $this->_logStatus = self::STATUS_LOG_OPEN;
       }
@@ -303,22 +303,26 @@ class Logger
    */
   public function write($line)
   {
-    try
+    if (self::STATUS_OPEN_FAILED == $this->status())
     {
-      $this->open();
-    }
-    catch (RuntimeException $e)
-    {
-      // Logging must not take down the request when its destination is unavailable.
       return;
     }
 
-    if ($this->status() == self::STATUS_LOG_OPEN)
+    try
     {
-      if (fwrite($this->_fileHandle, $line) === false)
+      $this->open();
+
+      if (false === @fwrite($this->_fileHandle, $line))
       {
         throw new RuntimeException(self::$_messages['writefail']);
       }
+    }
+    catch (RuntimeException $e)
+    {
+      // a logging problem must not take down the page: stop logging for this
+      // request and leave a single trace in the PHP error log
+      $this->_logStatus = self::STATUS_OPEN_FAILED;
+      error_log('[Piwigo Logger] '.$this->options['directory'].': '.$e->getMessage());
     }
   }
 
