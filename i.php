@@ -35,7 +35,12 @@ function get_extension( $filename )
   return substr( strrchr( $filename, '.' ), 1, strlen ( $filename ) );
 }
 
-function mkgetdir($dir)
+// include/functions.inc.php is not loaded here: only define the flags that the
+// Logger class needs to create the log directory
+define('MKGETDIR_DEFAULT', 0);
+define('MKGETDIR_PROTECT_HTACCESS', 8);
+
+function mkgetdir($dir, $flags=MKGETDIR_DEFAULT)
 {
   if ( !is_dir($dir) )
   {
@@ -50,6 +55,12 @@ function mkgetdir($dir)
     if ($mkd==false && !is_dir($dir) /* retest existence because of potential concurrent i.php with slow file systems*/)
     {
       return false;
+    }
+
+    if ($flags & MKGETDIR_PROTECT_HTACCESS)
+    {
+      $file = $dir.'/.htaccess';
+      file_exists($file) or @file_put_contents( $file, 'deny from all' );
     }
 
     $file = $dir.'/index.htm';
