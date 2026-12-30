@@ -207,6 +207,14 @@ SELECT
       die('['.__FUNCTION__.'] this photo does not exist in the database');
     }
 
+    // the new file is saved with the path of the current one: what matters is
+    // the extension of the path, not the extension of the uploaded file. This
+    // check must come before the deletion of the current file.
+    if ('svg' == strtolower(get_extension($file_path)))
+    {
+      check_uploaded_svg($source_filepath, $original_filename);
+    }
+
     // delete all physical files related to the photo (thumbnail, web site, HD)
     delete_element_files(array($image_id));
   }
@@ -256,20 +264,7 @@ SELECT
 
     if ('svg' == $original_extension)
     {
-      // Check for malicious code inside the svg
-      $issues = validate_svg(file_get_contents($source_filepath));
-      if ($issues != '')
-      {
-        $error_msg = 'Invalid SVG "'.htmlspecialchars($original_filename).'" '.$issues;
-        unlink($source_filepath);
-        if (defined('IN_WS'))
-        {
-          global $service;
-          $service->sendResponse(new PwgError(415, $error_msg));
-          exit;
-        }
-        die($error_msg);
-      }
+      check_uploaded_svg($source_filepath, $original_filename);
     }
 
     $file_extension_replace_by = array(
@@ -435,6 +430,36 @@ SELECT
   trigger_notify('loc_end_add_uploaded_file', $image_infos);
 
   return $image_id;
+}
+
+/**
+ * Checks for malicious code inside an uploaded SVG. If an issue is found, the
+ * uploaded file is deleted and the script stops with an error message.
+ *
+ * @since 17
+ * @param string $source_filepath
+ * @param string $original_filename
+ */
+function check_uploaded_svg($source_filepath, $original_filename)
+{
+  $issues = validate_svg(file_get_contents($source_filepath));
+
+  if ('' == $issues)
+  {
+    return;
+  }
+
+  $error_msg = 'Invalid SVG "'.htmlspecialchars((string)$original_filename).'" '.$issues;
+  unlink($source_filepath);
+
+  if (defined('IN_WS'))
+  {
+    global $service;
+    $service->sendResponse(new PwgError(415, $error_msg));
+    exit;
+  }
+
+  die($error_msg);
 }
 
 function add_uploaded_file_add_to_categories($image_id, $categories)
