@@ -25,3 +25,6 @@ $lang['Only thumbnails prefix and webmaster mail address have been saved from pr
 $lang['In <i>%s</i>, before <b>?></b>, insert:'] = '在<i>%s</i>中，<b>?></b>之前，插入：';
 $lang['As a precaution, following themes have been deactivated. You must check for themes upgrade before reactiving them:'] = '保险起见，以下主题已被停用。您在重新启用它们之前，必须先检查主题的更新版本：';
 $lang['Discover what\'s new in Piwigo %s'] = '了解 Piwigo %s 的新功能';
+$lang['The upgrade has not started and your database has not been changed. You can either:'] = '升级尚未启动，您的数据库未发生改动。您可以选择：';
+$lang['go back to your previous version of Piwigo, by copying its files over the current ones, without deleting anything'] = '将旧版 Piwigo 文件覆盖至当前文件，不删除任何内容，回退到上一个版本';
+$lang['upgrade your database server, or ask your hosting provider to do it, then reload this page'] = '升级您的数据库服务器，或联系主机服务商进行升级，之后重新加载此页面';
