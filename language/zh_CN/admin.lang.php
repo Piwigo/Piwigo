@@ -1512,3 +1512,6 @@ $lang['Some database columns have lost their AUTO_INCREMENT property'] = '部分
 $lang['Some database columns should be case and accent sensitive'] = '部分数据库列应区分大小写与重音符号';
 $lang['Stop ignoring'] = '取消忽略';
 $lang['This photo has an unexpected path: %s'] = '该照片路径异常： %s';
+$lang['Some database tables should use the InnoDB storage engine'] = '部分数据库表应当使用 InnoDB 存储引擎';
+$lang['Some database tables should use the utf8mb4 character set'] = '部分数据库表应当使用 utf8mb4 字符集';
+$lang['The server did not confirm the deletion. Reload the page in a few minutes: if the album is still there, delete it again to finish.'] = '服务器未确认删除操作。请几分钟后刷新页面：如果该相册仍然存在，请再次执行删除完成操作。';
