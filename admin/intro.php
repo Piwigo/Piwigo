@@ -389,16 +389,7 @@ $video_format = array('webm','webmv','ogg','ogv','mp4','m4v', 'mov');
 $data_storage = array();
 
 //Select files in Image_Table
-$query = '
-SELECT
-  COUNT(*) AS ext_counter,
-   SUBSTRING_INDEX(path,".",-1) AS ext,
-   SUM(filesize) AS filesize
-  FROM `'.IMAGES_TABLE.'`
-  GROUP BY ext
-;';
-
-$file_extensions = query2array($query, 'ext');
+$file_extensions = get_photos_by_extension();
 
 foreach ($file_extensions as $ext => $ext_details)
 {

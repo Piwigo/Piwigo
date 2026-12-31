@@ -3884,15 +3884,60 @@ function get_graphics_library_label()
   return $label_for_lib[$library_code].' '.$library_version;
 }
 
+/**
+ * Returns the number of photos and their total filesize, for each file
+ * extension.
+ *
+ * Reading the whole images table is slow on a big gallery: the result is kept
+ * in the persistent cache as long as no photo is added, modified or deleted.
+ *
+ * @since 17
+ * @return array
+ */
+function get_photos_by_extension()
+{
+  global $persistent_cache;
+  static $photos_by_extension = null;
+
+  if (isset($photos_by_extension))
+  {
+    return $photos_by_extension;
+  }
+
+  $query = '
+SELECT
+    COUNT(*),
+    MAX(lastmodified)
+  FROM '.IMAGES_TABLE.'
+;';
+  list($nb_photos, $lastmodified) = pwg_db_fetch_row(pwg_query($query));
+
+  $cache_key = $persistent_cache->make_key(array(__FUNCTION__, $nb_photos, $lastmodified));
+
+  if (!$persistent_cache->get($cache_key, $photos_by_extension))
+  {
+    $query = '
+SELECT
+    COUNT(*) AS ext_counter,
+    SUBSTRING_INDEX(path,".",-1) AS ext,
+    SUM(filesize) AS filesize
+  FROM '.IMAGES_TABLE.'
+  GROUP BY ext
+;';
+    $photos_by_extension = query2array($query, 'ext');
+
+    $persistent_cache->set($cache_key, $photos_by_extension);
+  }
+
+  return $photos_by_extension;
+}
+
 function get_pwg_general_statitics()
 {
   $stats = array();
 
-  $query = '
-SELECT COUNT(*)
-  FROM '.IMAGES_TABLE.'
-;';
-  list($stats['nb_photos']) = pwg_db_fetch_row(pwg_query($query));
+  $photos_by_extension = get_photos_by_extension();
+  $stats['nb_photos'] = array_sum(array_column($photos_by_extension, 'ext_counter'));
 
   $query = '
 SELECT COUNT(*)
@@ -3946,12 +3991,7 @@ SELECT
 ;';
   list($stats['nb_views']) = pwg_db_fetch_row(pwg_query($query));
 
-  $query = '
-SELECT
-    SUM(filesize)
-  FROM '.IMAGES_TABLE.'
-;';
-  list($stats['disk_usage']) = pwg_db_fetch_row(pwg_query($query));
+  $stats['disk_usage'] = array_sum(array_column($photos_by_extension, 'filesize'));
 
   $query = '
 SELECT
