@@ -110,6 +110,45 @@ function search_case_username($username)
 }
 
 /**
+ * Tells if too many accounts were created with the registration form during
+ * the last hour, for the whole gallery or for the current IP address.
+ *
+ * @return bool
+ */
+function is_registration_limit_reached()
+{
+  global $conf;
+
+  if (0 >= $conf['registration_max_per_hour'] and 0 >= $conf['registration_max_per_hour_per_ip'])
+  {
+    return false;
+  }
+
+  // details is serialized, see function pwg_activity
+  $query = '
+SELECT
+    ip_address,
+    COUNT(*) AS counter
+  FROM '.ACTIVITY_TABLE.'
+  WHERE object = \'user\'
+    AND action = \'add\'
+    AND details LIKE \'%"script";s:8:"register"%\'
+    AND occured_on > SUBDATE(NOW(), INTERVAL 1 HOUR)
+  GROUP BY ip_address
+;';
+  $counter_of_ip = query2array($query, 'ip_address', 'counter');
+
+  if (0 < $conf['registration_max_per_hour'] and array_sum($counter_of_ip) >= $conf['registration_max_per_hour'])
+  {
+    return true;
+  }
+
+  $ip_counter = $counter_of_ip[ $_SERVER['REMOTE_ADDR'] ] ?? 0;
+
+  return 0 < $conf['registration_max_per_hour_per_ip'] and $ip_counter >= $conf['registration_max_per_hour_per_ip'];
+}
+
+/**
  * Creates a new user.
  *
  * @param string $login

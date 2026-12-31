@@ -684,6 +684,17 @@ $conf['guest_id'] = 2;
 // default_user_id : id of user used for default value
 $conf['default_user_id'] = $conf['guest_id'];
 
+// registration_max_per_hour : maximum number of accounts created with the
+// registration form during the last hour, for the whole gallery. 0 means no
+// limit. Users added by an administrator are not taken into account.
+$conf['registration_max_per_hour'] = 20;
+
+// registration_max_per_hour_per_ip : same as registration_max_per_hour, for a
+// single IP address. If Piwigo is behind a reverse proxy which does not
+// forward the IP address of the visitor, all visitors share this limit: set it
+// to 0 in this case. 0 means no limit.
+$conf['registration_max_per_hour_per_ip'] = 5;
+
 // Registering process and guest/generic members get language from the browser
 // if language isn't available PHPWG_DEFAULT_LANGUAGE is used as previously
 $conf['browser_language'] = true;

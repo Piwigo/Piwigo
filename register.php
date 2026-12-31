@@ -45,14 +45,24 @@ if (isset($_POST['submit']))
     $page['errors']['register_form_error'] = l10n('The passwords do not match');
   }
 
-  register_user(
-    $_POST['login'],
-    $_POST['password'],
-    $_POST['mail_address'],
-    true,
-    $page['errors'],
-    isset($_POST['send_password_by_mail'])
-    );
+  // do not even call register_user when the limit is reached: its error
+  // messages would tell which logins and email addresses already exist
+  if (is_registration_limit_reached())
+  {
+    set_status_header(429, 'Too Many Requests');
+    $page['errors']['register_page_error'] = l10n('Too many attempts, please try later..');
+  }
+  else
+  {
+    register_user(
+      $_POST['login'],
+      $_POST['password'],
+      $_POST['mail_address'],
+      true,
+      $page['errors'],
+      isset($_POST['send_password_by_mail'])
+      );
+  }
 
   if (count($page['errors']) == 0)
   {
