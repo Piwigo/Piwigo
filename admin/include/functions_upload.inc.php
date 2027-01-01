@@ -512,7 +512,12 @@ function add_format($source_filepath, $format_ext, $format_of)
     die('['.__FUNCTION__.'] formats are disabled');
   }
 
-  if (!in_array($format_ext, conf_get_param('format_ext', array('cr2'))))
+  // normalise the extension to lowercase, so that .CR2 and .cr2 are the
+  // same format and match $conf['format_ext'] whatever case it uses
+  $format_ext = strtolower($format_ext);
+  $authorized_format_ext = array_map('strtolower', conf_get_param('format_ext', array('cr2')));
+
+  if (!in_array($format_ext, $authorized_format_ext))
   {
     die('['.__FUNCTION__.'] unexpected format extension "'.$format_ext.'" (authorized extensions: '.implode(', ', conf_get_param('format_ext', array('cr2'))).')');
   }
