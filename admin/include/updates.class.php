@@ -423,7 +423,7 @@ class updates
     conf_update_param('updates_ignored', pwg_db_real_escape_string(serialize($conf['updates_ignored'])));
   }
 
-  // Check if extension have been upgraded since last check
+  // Check if extensions have been upgraded or deleted since last check
   function check_updated_extensions()
   {
     foreach ($this->types as $type)
@@ -431,14 +431,15 @@ class updates
       if (!empty($_SESSION['extensions_need_update'][$type]))
       {
         $fs = 'fs_'.$type;
-        foreach($this->$type->$fs as $ext_id => $fs_ext)
+        $fs_exts = $this->$type->$fs;
+        foreach ($_SESSION['extensions_need_update'][$type] as $ext_id => $new_version)
         {
-          if (isset($_SESSION['extensions_need_update'][$type][$ext_id])
-            and safe_version_compare($fs_ext['version'], $_SESSION['extensions_need_update'][$type][$ext_id], '>='))
+          if (!isset($fs_exts[$ext_id])
+            or safe_version_compare($fs_exts[$ext_id]['version'], $new_version, '>='))
           {
-            // Extension have been upgraded
+            // Extension has been deleted or upgraded, a single new check covers all types
             $this->check_extensions();
-            break;
+            return;
           }
         }
       }
