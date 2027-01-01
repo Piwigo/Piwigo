@@ -47,7 +47,7 @@
     <div class="">
 
 {if $action eq 'lost' or $action eq 'reset' or $action eq 'lost_code'}
-<h1 class="">{if !isset($is_first_login)}{'Forgot your password?'|translate}{else}{'Welcome !'|translate}<br>{'It\'s your first login !'|translate}{/if}</h1>
+<h1 class="">{if !isset($is_first_login)}{'Forgot your password?'|translate}{else}{'Welcome'|translate}<br>{'It\'s your first login!'|translate}{/if}</h1>
     <form id="lostPassword" class="properties" action="{$form_action}?action={$action}{if isset($key)}&amp;key={$key}{/if}" method="post">
 
       <input type="hidden" name="pwg_token" value="{$PWG_TOKEN}">
@@ -76,7 +76,7 @@
     {if !isset($is_first_login)}
       {'Hello <em>%s</em>, enter your new password below.'|@translate:$username}
     {else}
-      {'Let\'s set your password below.'|translate}
+      {'Set your password below.'|translate}
     {/if}
     </p>
 
