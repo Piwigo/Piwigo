@@ -976,9 +976,10 @@ $conf['slideshow_repeat'] = true;
 // Every plugin from 1.7 would be design to manage light_slideshow case.
 $conf['light_slideshow'] = true;
 
-// the local data directory is used to store data such as compiled templates,
-// plugin variables, combined css/javascript or resized images. Beware of
-// mandatory trailing slash.
+// the data directory is a cache: compiled templates, combined css/javascript,
+// resized images, temporary files, logs... It can be emptied at any time, so
+// never use it for files that Piwigo or a plugin can't generate again: these
+// ones belong to PWG_LOCAL_DIR. Beware of mandatory trailing slash.
 $conf['data_location'] = '_data/';
 
 // where should the API/UploadForm add photos? This path must be relative to
