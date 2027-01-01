@@ -539,12 +539,10 @@ FROM '.CATEGORIES_TABLE.' as c
       continue;
 
     $parent = & $cats[ $cat['id_uppercat'] ];
-    $parent['nb_categories']++;
 
     do
     {
       $parent['count_images'] += $cat['nb_images'];
-      $parent['count_categories']++;
 
       if ((empty($parent['max_date_last'])) or ($parent['max_date_last'] < $cat['date_last']))
       {
@@ -552,6 +550,35 @@ FROM '.CATEGORIES_TABLE.' as c
       }
 
       if ( !isset( $parent['id_uppercat'] ) )
+        break;
+      $parent = & $cats[$parent['id_uppercat']];
+    }
+    while (true);
+    unset($parent);
+  }
+
+  // Count sub-albums in a second pass, once count_images is final for
+  // every album. Only sub-albums containing photos are counted: empty
+  // albums are not listed (see category_cats.inc.php), so counting them
+  // makes the album caption report more sub-albums than are shown. This
+  // used to happen for admins, whose empty albums stay in the cache
+  // while they are removed from it for other users.
+  foreach ($cats as $cat)
+  {
+    if ( !isset( $cat['id_uppercat'] ) or !isset($cats[ $cat['id_uppercat'] ]))
+      continue;
+
+    if (0 == $cat['count_images'])
+      continue;
+
+    $parent = & $cats[ $cat['id_uppercat'] ];
+    $parent['nb_categories']++;
+
+    do
+    {
+      $parent['count_categories']++;
+
+      if ( !isset( $parent['id_uppercat'] ) or !isset($cats[$parent['id_uppercat']]) )
         break;
       $parent = & $cats[$parent['id_uppercat']];
     }
@@ -584,12 +611,22 @@ function remove_computed_category(&$cats, $cat)
   if ( isset($cat['id_uppercat']) and isset($cats[$cat['id_uppercat']]) )
   {
     $parent = &$cats[ $cat['id_uppercat'] ];
-    $parent['nb_categories']--;
+
+    // albums with no photo were never counted in nb_categories /
+    // count_categories (see get_computed_categories), so there is
+    // nothing to decrement for them
+    if ($cat['count_images'] > 0)
+    {
+      $parent['nb_categories']--;
+    }
 
     do
     {
       $parent['count_images'] -= $cat['nb_images'];
-      $parent['count_categories'] -= 1+$cat['count_categories'];
+      if ($cat['count_images'] > 0)
+      {
+        $parent['count_categories'] -= 1+$cat['count_categories'];
+      }
 
       if ( !isset($parent['id_uppercat']) or !isset($cats[$parent['id_uppercat']]) )
       {
