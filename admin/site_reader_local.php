@@ -183,6 +183,9 @@ function get_formats($path, $filename_wo_ext)
   // pwg_format directory and match extensions case-insensitively.
   // The returned key is the spelling found on disk, because the
   // database row must match the file name for downloads to work.
+  // A configured extension may itself contain a dot (for example
+  // "cmyk.jpg"), so match the whole configured suffix after the
+  // photo name instead of splitting the file name at its last dot.
   $authorized_ext = array();
   foreach ($conf['format_ext'] as $ext)
   {
@@ -198,53 +201,64 @@ function get_formats($path, $filename_wo_ext)
     return $formats;
   }
 
-  // get_formats is called once per photo, so cache the directory
-  // listing instead of scanning pwg_format again for every photo
-  static $nodes_of = array();
-  if (!isset($nodes_of[$format_dir]))
+  // get_formats is called once per photo, so index the pwg_format
+  // directory once instead of scanning it again for every photo.
+  // The index maps a photo name to the format spellings found for
+  // it, keyed by lowercase extension. Photo names are prefixed so
+  // that names such as "01" and "1" stay distinct keys.
+  static $index_of = array();
+  $cache_key = $format_dir.'|'.implode('|', array_keys($authorized_ext));
+  if (!isset($index_of[$cache_key]))
   {
-    $nodes_of[$format_dir] = array();
+    $index = array();
     $contents = opendir($format_dir);
-    while (($node = readdir($contents)) !== false)
+    if (false !== $contents)
     {
-      if (is_file($format_dir.'/'.$node))
+      while (($node = readdir($contents)) !== false)
       {
-        $nodes_of[$format_dir][] = $node;
+        if (!is_file($format_dir.'/'.$node))
+        {
+          continue;
+        }
+        foreach ($authorized_ext as $lower_ext => $configured_ext)
+        {
+          $suffix = '.'.$lower_ext;
+          if (strlen($node) <= strlen($suffix))
+          {
+            continue;
+          }
+          if (strtolower(substr($node, -strlen($suffix))) !== $suffix)
+          {
+            continue;
+          }
+          $basename = substr($node, 0, -strlen($suffix));
+          $actual_ext = substr($node, strlen($basename) + 1);
+          $index['photo:'.$basename][$lower_ext][] = $actual_ext;
+        }
       }
+      closedir($contents);
     }
-    closedir($contents);
+    $index_of[$cache_key] = $index;
   }
 
   $candidates = array();
-  foreach ($nodes_of[$format_dir] as $node)
+  if (isset($index_of[$cache_key]['photo:'.$filename_wo_ext]))
   {
-    if (false === strpos($node, '.'))
-    {
-      continue;
-    }
-    if (get_filename_wo_extension($node) != $filename_wo_ext)
-    {
-      continue;
-    }
-    $ext = get_extension($node);
-    if (!isset($authorized_ext[strtolower($ext)]))
-    {
-      continue;
-    }
-    $candidates[strtolower($ext)][] = $ext;
+    $candidates = $index_of[$cache_key]['photo:'.$filename_wo_ext];
   }
 
   foreach ($candidates as $lower_ext => $actual_exts)
   {
-    // several files differing only by case are the same format: prefer
-    // the lowercase spelling used for uploads, then the configured one
-    if (in_array($lower_ext, $actual_exts))
-    {
-      $ext = $lower_ext;
-    }
-    elseif (in_array($authorized_ext[$lower_ext], $actual_exts))
+    // Several files differing only by case may exist: report one of
+    // them, preferring the configured spelling as before, and leave
+    // the other files untouched for a maintainer to sort out.
+    if (in_array($authorized_ext[$lower_ext], $actual_exts, true))
     {
       $ext = $authorized_ext[$lower_ext];
+    }
+    elseif (in_array($lower_ext, $actual_exts, true))
+    {
+      $ext = $lower_ext;
     }
     else
     {

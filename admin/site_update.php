@@ -614,10 +614,12 @@ SELECT *
       // Extensions are compared case-insensitively: the spelling in
       // the database and the spelling on disk may differ ("CR2" in
       // the database, "cr2" on disk, or the other way round), but
-      // they are the same format. The row is updated to the spelling
-      // found on disk, because downloads build the file path from
-      // the stored extension. Duplicate rows differing only by case
-      // are removed.
+      // they are the same format. A single row is updated to the
+      // spelling found on disk, because downloads build the file
+      // path from the stored extension. If several rows already
+      // exist for the same extension differing only by case, they
+      // are all left untouched: which of them should go is a
+      // maintainer decision, as their files may be distinct.
       foreach ($existing_ids as $image_id)
       {
         $path = $db_elements[$image_id];
@@ -656,36 +658,17 @@ SELECT *
             continue;
           }
 
-          $fs_format = $fs_by_lower_ext[$lower_ext];
-          $kept_row = null;
-          foreach ($rows as $row)
+          if (count($rows) > 1)
           {
-            if (null === $kept_row or $row['ext'] == $fs_format['ext'])
-            {
-              if (null !== $kept_row)
-              {
-                $formats_to_delete[] = $kept_row['format_id'];
-                $infos[] = array(
-                  'path' => $path,
-                  'info' => l10n('format %s removed', $kept_row['ext'])
-                  );
-              }
-              $kept_row = $row;
-            }
-            else
-            {
-              $formats_to_delete[] = $row['format_id'];
-              $infos[] = array(
-                'path' => $path,
-                'info' => l10n('format %s removed', $row['ext'])
-                );
-            }
+            continue;
           }
 
-          if ($kept_row['ext'] != $fs_format['ext'])
+          $fs_format = $fs_by_lower_ext[$lower_ext];
+          $row = $rows[0];
+          if ($row['ext'] !== $fs_format['ext'])
           {
             $formats_to_update[] = array(
-              'format_id' => $kept_row['format_id'],
+              'format_id' => $row['format_id'],
               'ext' => $fs_format['ext'],
               'filesize' => $fs_format['filesize'],
               );

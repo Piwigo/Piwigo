@@ -517,7 +517,7 @@ function add_format($source_filepath, $format_ext, $format_of)
   $format_ext = strtolower($format_ext);
   $authorized_format_ext = array_map('strtolower', conf_get_param('format_ext', array('cr2')));
 
-  if (!in_array($format_ext, $authorized_format_ext))
+  if (!in_array($format_ext, $authorized_format_ext, true))
   {
     die('['.__FUNCTION__.'] unexpected format extension "'.$format_ext.'" (authorized extensions: '.implode(', ', conf_get_param('format_ext', array('cr2'))).')');
   }
@@ -554,50 +554,46 @@ SELECT
   $existing_formats = array();
   foreach (query2array($query) as $row)
   {
-    if (strtolower($row['ext']) == $format_ext)
+    if (strtolower($row['ext']) === $format_ext)
     {
       $existing_formats[] = $row;
     }
   }
 
-  $existing_format = null;
-  $duplicate_formats = array();
-  foreach ($existing_formats as $row)
-  {
-    // prefer the lowercase spelling used for new formats, so that
-    // duplicate rows differing only by case are merged into it
-    if (null === $existing_format or $row['ext'] == $format_ext)
-    {
-      if (null !== $existing_format)
-      {
-        $duplicate_formats[] = $existing_format;
-      }
-      $existing_format = $row;
-    }
-    else
-    {
-      $duplicate_formats[] = $row;
-    }
-  }
+  // If several rows already exist for the same extension differing
+  // only by case, update the first one and leave the others, and
+  // their files, exactly as they are. Which of them should go is a
+  // maintainer decision: on a case-insensitive filesystem the other
+  // spelling may be the very file just written, so unlinking it
+  // would delete the new format, and on a case-sensitive filesystem
+  // it may be a distinct file that must not be removed silently.
+  $existing_format = isset($existing_formats[0]) ? $existing_formats[0] : null;
   if (null !== $existing_format)
   {
     $format_ext = $existing_format['ext'];
   }
 
-  $format_path_wo_ext = dirname($images[0]['path']).'/pwg_format/';
-  $format_path_wo_ext.= get_filename_wo_extension(basename($images[0]['path']));
-  $format_path = $format_path_wo_ext.'.'.$format_ext;
+  $format_path = dirname($images[0]['path']).'/pwg_format/';
+  $format_path.= get_filename_wo_extension(basename($images[0]['path']));
+  $format_path.= '.'.$format_ext;
 
   prepare_directory(dirname($format_path));
 
   if (is_uploaded_file($source_filepath))
   {
-    move_uploaded_file($source_filepath, $format_path);
+    $moved = move_uploaded_file($source_filepath, $format_path);
   }
   else
   {
-    rename($source_filepath, $format_path);
+    $moved = rename($source_filepath, $format_path);
   }
+
+  // do not touch the database if the file could not be put in place
+  if (!$moved)
+  {
+    die('['.__FUNCTION__.'] could not move the format file to "'.$format_path.'"');
+  }
+
   @chmod($format_path, 0644);
 
   $file_infos = pwg_image_infos($format_path);
@@ -627,27 +623,6 @@ SELECT
     single_insert(IMAGE_FORMAT_TABLE, $insert);
     $format_id = pwg_db_insert_id(IMAGE_FORMAT_TABLE);
     $add_status = "add";
-  }
-
-  if (!empty($duplicate_formats))
-  {
-    // rows differing only by the case of the extension are the same
-    // format: remove them and their files, now that the uploaded file
-    // is registered under the kept spelling
-    $query = '
-DELETE FROM '.IMAGE_FORMAT_TABLE.'
-  WHERE format_id IN ('.implode(',', array_column($duplicate_formats, 'format_id')).')
-;';
-    pwg_query($query);
-
-    foreach ($duplicate_formats as $row)
-    {
-      $duplicate_path = $format_path_wo_ext.'.'.$row['ext'];
-      if ($duplicate_path != $format_path and is_file($duplicate_path))
-      {
-        unlink($duplicate_path);
-      }
-    }
   }
 
   pwg_activity('photo', $format_of, 'edit', array('action'=>'add format', 'format_ext'=>$format_ext, 'format_id'=>$format_id));
