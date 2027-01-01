@@ -77,7 +77,8 @@ function ws_plugins_performAction($params, $service)
 
   if (!empty($errors))
   {
-    return new PwgError(500, implode('; ', $errors));
+    // some extensions return their error as a string instead of an array
+    return new PwgError(500, implode('; ', (array) $errors));
   }
   else
   {
@@ -124,7 +125,8 @@ function ws_themes_performAction($params, $service)
 
   if (!empty($errors))
   {
-    return new PwgError(500, implode('; ', $errors));
+    // some extensions return their error as a string instead of an array
+    return new PwgError(500, implode('; ', (array) $errors));
   }
   else
   {
