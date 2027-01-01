@@ -77,7 +77,7 @@ function ws_plugins_performAction($params, $service)
 
   if (!empty($errors))
   {
-    return new PwgError(500, $errors);
+    return new PwgError(500, implode('; ', $errors));
   }
   else
   {
@@ -124,7 +124,7 @@ function ws_themes_performAction($params, $service)
 
   if (!empty($errors))
   {
-    return new PwgError(500, $errors);
+    return new PwgError(500, implode('; ', $errors));
   }
   else
   {
