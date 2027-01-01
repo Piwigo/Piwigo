@@ -558,3 +558,6 @@ $lang['%d photo is also linked to current people'] = '%d photo est également li
 $lang['%d photos are also linked to current people'] = '%d photos sont également liées aux personnes courantes';
 $lang['display photos linked to this person'] = 'Voir les photos liées uniquement à cette personne';
 $lang['remove this person from the list'] = 'retirer cette personne de la liste';
+$lang['It\'s your first login!'] = 'C\'est votre première connexion !';
+$lang['Code expired'] = 'Code expiré';
+$lang['Invalid key or code'] = 'Clé ou code invalide';
