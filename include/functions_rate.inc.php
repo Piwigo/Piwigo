@@ -208,7 +208,7 @@ SELECT element_id,
       $return = array(
         'score' => $score,
         'average' => round($rate_summary['rsum'] / $rate_summary['rcount'], 2),
-        'count' => $rate_summary['rcount'],
+        'count' => (int)$rate_summary['rcount'],
         );
     }
     $updates[] = array( 'id'=>$id, 'rating_score'=>$score );
