@@ -395,6 +395,12 @@ class updates
 
       foreach($fs_ext as $ext_id => $fs_ext)
       {
+        // In dev mode, no update to suggest (same rule as in admin/updates_ext.php)
+        if ('auto' === $fs_ext['version'])
+        {
+          continue;
+        }
+
         if (isset($fs_ext['extension']) and isset($server_ext[$fs_ext['extension']]))
         {
           $ext_info = $server_ext[$fs_ext['extension']];
