@@ -511,6 +511,7 @@ SELECT id, path
   $insert_links = array();
   $insert_formats = array();
   $formats_to_delete = array();
+  $formats_to_update = array();
 
   foreach (array_diff(array_keys($fs), $db_elements) as $path)
   {
@@ -597,7 +598,7 @@ SELECT id, path
     if (count($existing_ids) > 0)
     {
       $db_formats = array();
-    
+
       // find formats for existing photos (already in database)
       $query = '
 SELECT *
@@ -607,55 +608,108 @@ SELECT *
       $result = pwg_query($query);
       while ($row = pwg_db_fetch_assoc($result))
       {
-        if (!isset($db_formats[$row['image_id']]))
-        {
-          $db_formats[$row['image_id']] = array();
-        }
-        
-        $db_formats[$row['image_id']][$row['ext']] = $row['format_id'];
+        $db_formats[$row['image_id']][] = $row;
       }
 
-      // first we search the formats that were removed
-      foreach ($db_formats as $image_id => $formats)
-      {
-        $image_formats_to_delete = array_diff_key($formats, $fs[ $db_elements[$image_id] ]['formats']);
-        $logger->debug('image_formats_to_delete', 'sync', $image_formats_to_delete);
-        foreach ($image_formats_to_delete as $ext => $format_id)
-        {
-          $formats_to_delete[] = $format_id;
-          
-          $infos[] = array(
-            'path' => $db_elements[$image_id],
-            'info' => l10n('format %s removed', $ext)
-            );
-        }
-      }
-
-      // then we search for new formats on existing photos
+      // Extensions are compared case-insensitively: the spelling in
+      // the database and the spelling on disk may differ ("CR2" in
+      // the database, "cr2" on disk, or the other way round), but
+      // they are the same format. The row is updated to the spelling
+      // found on disk, because downloads build the file path from
+      // the stored extension. Duplicate rows differing only by case
+      // are removed.
       foreach ($existing_ids as $image_id)
       {
         $path = $db_elements[$image_id];
-        
-        $formats = array();
-        if (isset($db_formats[$image_id]))
+        $fs_formats = $fs[$path]['formats'];
+
+        $fs_by_lower_ext = array();
+        foreach ($fs_formats as $ext => $filesize)
         {
-          $formats = $db_formats[$image_id];
-        }
-        
-        $image_formats_to_insert = array_diff_key($fs[$path]['formats'], $formats);
-        $logger->debug('image_formats_to_insert', 'sync', $image_formats_to_insert);
-        foreach ($image_formats_to_insert as $ext => $filesize)
-        {
-          $insert_formats[] = array(
-            'image_id' => $image_id,
+          $fs_by_lower_ext[strtolower($ext)] = array(
             'ext' => $ext,
             'filesize' => $filesize,
             );
+        }
 
-          $infos[] = array(
-            'path' => $db_elements[$image_id],
-            'info' => l10n('format %s added', $ext)
-            );
+        $db_by_lower_ext = array();
+        if (isset($db_formats[$image_id]))
+        {
+          foreach ($db_formats[$image_id] as $row)
+          {
+            $db_by_lower_ext[strtolower($row['ext'])][] = $row;
+          }
+        }
+
+        foreach ($db_by_lower_ext as $lower_ext => $rows)
+        {
+          if (!isset($fs_by_lower_ext[$lower_ext]))
+          {
+            foreach ($rows as $row)
+            {
+              $formats_to_delete[] = $row['format_id'];
+              $infos[] = array(
+                'path' => $path,
+                'info' => l10n('format %s removed', $row['ext'])
+                );
+            }
+            continue;
+          }
+
+          $fs_format = $fs_by_lower_ext[$lower_ext];
+          $kept_row = null;
+          foreach ($rows as $row)
+          {
+            if (null === $kept_row or $row['ext'] == $fs_format['ext'])
+            {
+              if (null !== $kept_row)
+              {
+                $formats_to_delete[] = $kept_row['format_id'];
+                $infos[] = array(
+                  'path' => $path,
+                  'info' => l10n('format %s removed', $kept_row['ext'])
+                  );
+              }
+              $kept_row = $row;
+            }
+            else
+            {
+              $formats_to_delete[] = $row['format_id'];
+              $infos[] = array(
+                'path' => $path,
+                'info' => l10n('format %s removed', $row['ext'])
+                );
+            }
+          }
+
+          if ($kept_row['ext'] != $fs_format['ext'])
+          {
+            $formats_to_update[] = array(
+              'format_id' => $kept_row['format_id'],
+              'ext' => $fs_format['ext'],
+              'filesize' => $fs_format['filesize'],
+              );
+            $infos[] = array(
+              'path' => $path,
+              'info' => l10n('format %s updated', $fs_format['ext'])
+              );
+          }
+        }
+
+        foreach ($fs_by_lower_ext as $lower_ext => $fs_format)
+        {
+          if (!isset($db_by_lower_ext[$lower_ext]))
+          {
+            $insert_formats[] = array(
+              'image_id' => $image_id,
+              'ext' => $fs_format['ext'],
+              'filesize' => $fs_format['filesize'],
+              );
+            $infos[] = array(
+              'path' => $path,
+              'info' => l10n('format %s added', $fs_format['ext'])
+              );
+          }
         }
       }
     }
@@ -707,6 +761,18 @@ DELETE
   WHERE format_id IN ('.implode(',', $formats_to_delete).')
 ;';
       pwg_query($query);
+    }
+
+    if (count($formats_to_update) > 0)
+    {
+      mass_updates(
+        IMAGE_FORMAT_TABLE,
+        array(
+          'primary' => array('format_id'),
+          'update'  => array('ext', 'filesize'),
+          ),
+        $formats_to_update
+        );
     }
   }
 

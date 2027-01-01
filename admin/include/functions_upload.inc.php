@@ -535,9 +535,58 @@ SELECT
     die('['.__FUNCTION__.'] this photo does not exist in the database');
   }
 
-  $format_path = dirname($images[0]['path']).'/pwg_format/';
-  $format_path.= get_filename_wo_extension(basename($images[0]['path']));
-  $format_path.= '.'.$format_ext;
+  // A format for this photo may already be registered with another
+  // spelling of the extension, for example "CR2" from a synchronization
+  // with $conf['format_ext'] holding uppercase extensions, while the
+  // uploaded file is "IMG_5993.cr2". The database collation cannot be
+  // trusted to match those two spellings, and action.php builds the
+  // download path from the stored extension, so the row and the file
+  // on disk must keep the same spelling. Look the existing format up
+  // case-insensitively in PHP and reuse its spelling for both.
+  $query = '
+SELECT
+    format_id,
+    ext
+  FROM '.IMAGE_FORMAT_TABLE.'
+  WHERE image_id = '.$format_of.'
+  ORDER BY format_id
+;';
+  $existing_formats = array();
+  foreach (query2array($query) as $row)
+  {
+    if (strtolower($row['ext']) == $format_ext)
+    {
+      $existing_formats[] = $row;
+    }
+  }
+
+  $existing_format = null;
+  $duplicate_formats = array();
+  foreach ($existing_formats as $row)
+  {
+    // prefer the lowercase spelling used for new formats, so that
+    // duplicate rows differing only by case are merged into it
+    if (null === $existing_format or $row['ext'] == $format_ext)
+    {
+      if (null !== $existing_format)
+      {
+        $duplicate_formats[] = $existing_format;
+      }
+      $existing_format = $row;
+    }
+    else
+    {
+      $duplicate_formats[] = $row;
+    }
+  }
+  if (null !== $existing_format)
+  {
+    $format_ext = $existing_format['ext'];
+  }
+
+  $format_path_wo_ext = dirname($images[0]['path']).'/pwg_format/';
+  $format_path_wo_ext.= get_filename_wo_extension(basename($images[0]['path']));
+  $format_path = $format_path_wo_ext.'.'.$format_ext;
 
   prepare_directory(dirname($format_path));
 
@@ -560,27 +609,17 @@ SELECT
   );
 
 
-  $query = '
-SELECT
-  format_id
-  FROM '.IMAGE_FORMAT_TABLE.'
-  WHERE image_id = '.$format_of.'
-  AND ext = "'.$format_ext.'"
-;';
-
-  $formats = query2array($query);
-  if($formats)
+  if (null !== $existing_format)
   {
     $set_fields = array(
       'filesize' => $file_infos['filesize'],
     );
     $where_fields = array(
-      'format_id' => $formats[0]['format_id'],
+      'format_id' => $existing_format['format_id'],
       'image_id' => $format_of,
-      'ext' => $format_ext,
     );
     single_update(IMAGE_FORMAT_TABLE, $set_fields, $where_fields);
-    $format_id = $formats[0]['format_id'];
+    $format_id = $existing_format['format_id'];
     $add_status = "update";
   }
   else
@@ -588,6 +627,27 @@ SELECT
     single_insert(IMAGE_FORMAT_TABLE, $insert);
     $format_id = pwg_db_insert_id(IMAGE_FORMAT_TABLE);
     $add_status = "add";
+  }
+
+  if (!empty($duplicate_formats))
+  {
+    // rows differing only by the case of the extension are the same
+    // format: remove them and their files, now that the uploaded file
+    // is registered under the kept spelling
+    $query = '
+DELETE FROM '.IMAGE_FORMAT_TABLE.'
+  WHERE format_id IN ('.implode(',', array_column($duplicate_formats, 'format_id')).')
+;';
+    pwg_query($query);
+
+    foreach ($duplicate_formats as $row)
+    {
+      $duplicate_path = $format_path_wo_ext.'.'.$row['ext'];
+      if ($duplicate_path != $format_path and is_file($duplicate_path))
+      {
+        unlink($duplicate_path);
+      }
+    }
   }
 
   pwg_activity('photo', $format_of, 'edit', array('action'=>'add format', 'format_ext'=>$format_ext, 'format_id'=>$format_id));

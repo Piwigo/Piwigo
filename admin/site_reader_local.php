@@ -177,19 +177,83 @@ function get_formats($path, $filename_wo_ext)
   global $conf;
 
   $formats = array();
-  
-  $base_test = $path.'/pwg_format/'.$filename_wo_ext.'.';
-  
+
+  // The extension on disk may use another case than $conf['format_ext']
+  // (cameras write .CR2, uploads are stored as .cr2), so scan the
+  // pwg_format directory and match extensions case-insensitively.
+  // The returned key is the spelling found on disk, because the
+  // database row must match the file name for downloads to work.
+  $authorized_ext = array();
   foreach ($conf['format_ext'] as $ext)
   {
-    $test = $base_test.$ext;
-    
-    if (is_file($test))
+    if (!isset($authorized_ext[strtolower($ext)]))
     {
-      $formats[$ext] = floor(filesize($test) / 1024);
+      $authorized_ext[strtolower($ext)] = $ext;
     }
   }
-  
+
+  $format_dir = $path.'/pwg_format';
+  if (!is_dir($format_dir))
+  {
+    return $formats;
+  }
+
+  // get_formats is called once per photo, so cache the directory
+  // listing instead of scanning pwg_format again for every photo
+  static $nodes_of = array();
+  if (!isset($nodes_of[$format_dir]))
+  {
+    $nodes_of[$format_dir] = array();
+    $contents = opendir($format_dir);
+    while (($node = readdir($contents)) !== false)
+    {
+      if (is_file($format_dir.'/'.$node))
+      {
+        $nodes_of[$format_dir][] = $node;
+      }
+    }
+    closedir($contents);
+  }
+
+  $candidates = array();
+  foreach ($nodes_of[$format_dir] as $node)
+  {
+    if (false === strpos($node, '.'))
+    {
+      continue;
+    }
+    if (get_filename_wo_extension($node) != $filename_wo_ext)
+    {
+      continue;
+    }
+    $ext = get_extension($node);
+    if (!isset($authorized_ext[strtolower($ext)]))
+    {
+      continue;
+    }
+    $candidates[strtolower($ext)][] = $ext;
+  }
+
+  foreach ($candidates as $lower_ext => $actual_exts)
+  {
+    // several files differing only by case are the same format: prefer
+    // the lowercase spelling used for uploads, then the configured one
+    if (in_array($lower_ext, $actual_exts))
+    {
+      $ext = $lower_ext;
+    }
+    elseif (in_array($authorized_ext[$lower_ext], $actual_exts))
+    {
+      $ext = $authorized_ext[$lower_ext];
+    }
+    else
+    {
+      sort($actual_exts);
+      $ext = $actual_exts[0];
+    }
+    $formats[$ext] = floor(filesize($format_dir.'/'.$filename_wo_ext.'.'.$ext) / 1024);
+  }
+
   return $formats;
 }
 
