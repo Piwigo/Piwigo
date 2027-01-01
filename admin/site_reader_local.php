@@ -176,16 +176,33 @@ function get_formats($path, $filename_wo_ext)
 {
   global $conf;
 
-  $formats = array();
-
   // The extension on disk may use another case than $conf['format_ext']
   // (cameras write .CR2, uploads are stored as .cr2), so scan the
   // pwg_format directory and match extensions case-insensitively.
-  // The returned key is the spelling found on disk, because the
+  // The returned keys are the spellings found on disk, because the
   // database row must match the file name for downloads to work.
   // A configured extension may itself contain a dot (for example
   // "cmyk.jpg"), so match the whole configured suffix after the
   // photo name instead of splitting the file name at its last dot.
+  //
+  // The result also says how much the inventory can be trusted:
+  // - "complete" is false when pwg_format exists but cannot be
+  //   listed (for example an execute-only directory). The formats
+  //   then come from directly probing the configured, lowercase and
+  //   uppercase spellings under the photo's own name, which can
+  //   prove a file exists but never that one does not, so callers
+  //   must not delete or rename rows from such an inventory.
+  // - "fallback_formats" holds files found only under another
+  //   spelling of the photo name (IMG_5993.CR2 for img_5993.jpg).
+  //   That proves a format exists, so its row must be kept, but a
+  //   row pointing at img_5993.CR2 would not find the file, so
+  //   callers must not insert or rename rows from it.
+  // - "ambiguous" is true when several other spellings of the
+  //   photo name have format files, so which of them belong to
+  //   this photo cannot be told.
+  // Several spellings of one extension under the same name (both
+  // photo.CR2 and photo.cr2) are all returned; deciding between
+  // distinct files is left to the caller.
   $authorized_ext = array();
   foreach ($conf['format_ext'] as $ext)
   {
@@ -198,78 +215,112 @@ function get_formats($path, $filename_wo_ext)
   $format_dir = $path.'/pwg_format';
   if (!is_dir($format_dir))
   {
-    return $formats;
+    return array(
+      'complete' => true,
+      'ambiguous' => false,
+      'formats' => array(),
+      'fallback_formats' => array(),
+      );
   }
 
   // get_formats is called once per photo, so index the pwg_format
   // directory once instead of scanning it again for every photo.
-  // The index maps a photo name to the format spellings found for
-  // it, keyed by lowercase extension. Photo names are prefixed so
-  // that names such as "01" and "1" stay distinct keys.
+  // The index maps a lowercase photo name to the format files
+  // found for it, each with its actual name and extension spelling.
+  // Photo names are prefixed so that names such as "01" and "1"
+  // stay distinct keys. A directory that cannot be listed is not
+  // cached: caching the empty result would make every format in it
+  // look deleted for the rest of the synchronization.
   static $index_of = array();
   $cache_key = $format_dir.'|'.implode('|', array_keys($authorized_ext));
   if (!isset($index_of[$cache_key]))
   {
-    $index = array();
-    $contents = opendir($format_dir);
-    if (false !== $contents)
+    $contents = @opendir($format_dir);
+    if (false === $contents)
     {
-      while (($node = readdir($contents)) !== false)
+      $formats = array();
+      foreach ($authorized_ext as $lower_ext => $configured_ext)
       {
-        if (!is_file($format_dir.'/'.$node))
+        $spellings = array_unique(array(
+          $configured_ext,
+          $lower_ext,
+          strtoupper($lower_ext),
+          ));
+        foreach ($spellings as $ext)
+        {
+          $test = $format_dir.'/'.$filename_wo_ext.'.'.$ext;
+          if (is_file($test))
+          {
+            $formats[$ext] = floor(filesize($test) / 1024);
+          }
+        }
+      }
+      return array(
+        'complete' => false,
+        'ambiguous' => false,
+        'formats' => $formats,
+        'fallback_formats' => array(),
+        );
+    }
+
+    $index = array();
+    while (($node = readdir($contents)) !== false)
+    {
+      if (!is_file($format_dir.'/'.$node))
+      {
+        continue;
+      }
+      foreach ($authorized_ext as $lower_ext => $configured_ext)
+      {
+        $suffix = '.'.$lower_ext;
+        if (strlen($node) <= strlen($suffix))
         {
           continue;
         }
-        foreach ($authorized_ext as $lower_ext => $configured_ext)
+        if (strtolower(substr($node, -strlen($suffix))) !== $suffix)
         {
-          $suffix = '.'.$lower_ext;
-          if (strlen($node) <= strlen($suffix))
-          {
-            continue;
-          }
-          if (strtolower(substr($node, -strlen($suffix))) !== $suffix)
-          {
-            continue;
-          }
-          $basename = substr($node, 0, -strlen($suffix));
-          $actual_ext = substr($node, strlen($basename) + 1);
-          $index['photo:'.$basename][$lower_ext][] = $actual_ext;
+          continue;
         }
+        $basename = substr($node, 0, -strlen($suffix));
+        $index['photo:'.strtolower($basename)][] = array(
+          'basename' => $basename,
+          'ext' => substr($node, strlen($basename) + 1),
+          );
       }
-      closedir($contents);
     }
+    closedir($contents);
     $index_of[$cache_key] = $index;
   }
 
-  $candidates = array();
-  if (isset($index_of[$cache_key]['photo:'.$filename_wo_ext]))
+  $entries = array();
+  if (isset($index_of[$cache_key]['photo:'.strtolower($filename_wo_ext)]))
   {
-    $candidates = $index_of[$cache_key]['photo:'.$filename_wo_ext];
+    $entries = $index_of[$cache_key]['photo:'.strtolower($filename_wo_ext)];
   }
 
-  foreach ($candidates as $lower_ext => $actual_exts)
+  $formats = array();
+  $fallback_formats = array();
+  $fallback_basenames = array();
+  foreach ($entries as $entry)
   {
-    // Several files differing only by case may exist: report one of
-    // them, preferring the configured spelling as before, and leave
-    // the other files untouched for a maintainer to sort out.
-    if (in_array($authorized_ext[$lower_ext], $actual_exts, true))
+    $file = $format_dir.'/'.$entry['basename'].'.'.$entry['ext'];
+    if ($entry['basename'] === $filename_wo_ext)
     {
-      $ext = $authorized_ext[$lower_ext];
-    }
-    elseif (in_array($lower_ext, $actual_exts, true))
-    {
-      $ext = $lower_ext;
+      $formats[$entry['ext']] = floor(filesize($file) / 1024);
     }
     else
     {
-      sort($actual_exts);
-      $ext = $actual_exts[0];
+      $fallback_basenames[$entry['basename']] = true;
+      $fallback_formats[$entry['ext']] = floor(filesize($file) / 1024);
     }
-    $formats[$ext] = floor(filesize($format_dir.'/'.$filename_wo_ext.'.'.$ext) / 1024);
   }
 
-  return $formats;
+  return array(
+    'complete' => true,
+    'ambiguous' => count($fallback_basenames) > 1,
+    'formats' => $formats,
+    'fallback_formats' => $fallback_formats,
+    );
 }
-
 }
 ?>

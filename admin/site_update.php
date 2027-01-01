@@ -563,18 +563,43 @@ SELECT id, path
 
     if ($conf['enable_formats'])
     {
-      foreach ($fs[$path]['formats'] as $ext => $filesize)
+      // only insert from a complete inventory under the photo's own
+      // name, and only when one spelling of the extension exists:
+      // anything else is left for a later synchronization instead of
+      // guessing between distinct files or spellings
+      $inventory = $fs[$path]['formats'];
+      if ($inventory['complete'] and !$inventory['ambiguous'])
       {
-        $insert_formats[] = array(
-          'image_id' => $insert['id'],
-          'ext' => $ext,
-          'filesize' => $filesize,
-          );
+        $fs_by_lower_ext = array();
+        foreach ($inventory['formats'] as $ext => $filesize)
+        {
+          $fs_by_lower_ext[strtolower($ext)][] = array(
+            'ext' => $ext,
+            'filesize' => $filesize,
+            );
+        }
+        $fallback_lower_ext = array();
+        foreach ($inventory['fallback_formats'] as $ext => $filesize)
+        {
+          $fallback_lower_ext[strtolower($ext)] = true;
+        }
+        foreach ($fs_by_lower_ext as $lower_ext => $spellings)
+        {
+          if (count($spellings) > 1 or isset($fallback_lower_ext[$lower_ext]))
+          {
+            continue;
+          }
+          $insert_formats[] = array(
+            'image_id' => $insert['id'],
+            'ext' => $spellings[0]['ext'],
+            'filesize' => $spellings[0]['filesize'],
+            );
 
-        $infos[] = array(
-          'path' => $insert['path'],
-          'info' => l10n('format %s added', $ext)
-          );
+          $infos[] = array(
+            'path' => $insert['path'],
+            'info' => l10n('format %s added', $spellings[0]['ext'])
+            );
+        }
       }
     }
 
@@ -616,22 +641,36 @@ SELECT *
       // the database, "cr2" on disk, or the other way round), but
       // they are the same format. A single row is updated to the
       // spelling found on disk, because downloads build the file
-      // path from the stored extension. If several rows already
-      // exist for the same extension differing only by case, they
-      // are all left untouched: which of them should go is a
-      // maintainer decision, as their files may be distinct.
+      // path from the stored extension.
+      //
+      // Nothing is guessed, though. A row whose exact file exists
+      // is always kept as it is, even when another spelling of the
+      // same extension also exists as a distinct file. Duplicate
+      // rows differing only by case are all left untouched, as
+      // before. And when the inventory is incomplete (pwg_format
+      // could not be listed), ambiguous (several spellings of the
+      // photo name or of the extension) or only found under another
+      // spelling of the photo name, the format is skipped entirely:
+      // absence from such an inventory does not prove the file is
+      // gone, so it must not delete or rename the row.
       foreach ($existing_ids as $image_id)
       {
         $path = $db_elements[$image_id];
-        $fs_formats = $fs[$path]['formats'];
+        $inventory = $fs[$path]['formats'];
 
         $fs_by_lower_ext = array();
-        foreach ($fs_formats as $ext => $filesize)
+        foreach ($inventory['formats'] as $ext => $filesize)
         {
-          $fs_by_lower_ext[strtolower($ext)] = array(
+          $fs_by_lower_ext[strtolower($ext)][] = array(
             'ext' => $ext,
             'filesize' => $filesize,
             );
+        }
+
+        $fallback_lower_ext = array();
+        foreach ($inventory['fallback_formats'] as $ext => $filesize)
+        {
+          $fallback_lower_ext[strtolower($ext)] = true;
         }
 
         $db_by_lower_ext = array();
@@ -643,28 +682,53 @@ SELECT *
           }
         }
 
+        $format_dir = dirname($path).'/pwg_format';
+        $filename_wo_ext = get_filename_wo_extension(basename($path));
+
         foreach ($db_by_lower_ext as $lower_ext => $rows)
         {
-          if (!isset($fs_by_lower_ext[$lower_ext]))
-          {
-            foreach ($rows as $row)
-            {
-              $formats_to_delete[] = $row['format_id'];
-              $infos[] = array(
-                'path' => $path,
-                'info' => l10n('format %s removed', $row['ext'])
-                );
-            }
-            continue;
-          }
-
           if (count($rows) > 1)
           {
             continue;
           }
-
-          $fs_format = $fs_by_lower_ext[$lower_ext];
           $row = $rows[0];
+
+          // keep the exact row when its file is there, whatever the
+          // inventory says: this also covers an execute-only
+          // pwg_format directory, where listing fails but probing
+          // the known file name still works
+          if (is_file($format_dir.'/'.$filename_wo_ext.'.'.$row['ext']))
+          {
+            continue;
+          }
+
+          // a file under another spelling of the photo name still
+          // belongs to this format, so keep the row as it is
+          if (isset($fallback_lower_ext[$lower_ext]))
+          {
+            continue;
+          }
+
+          if (!isset($fs_by_lower_ext[$lower_ext]))
+          {
+            if (!$inventory['complete'] or $inventory['ambiguous'])
+            {
+              continue;
+            }
+            $formats_to_delete[] = $row['format_id'];
+            $infos[] = array(
+              'path' => $path,
+              'info' => l10n('format %s removed', $row['ext'])
+              );
+            continue;
+          }
+
+          if (!$inventory['complete'] or count($fs_by_lower_ext[$lower_ext]) > 1)
+          {
+            continue;
+          }
+
+          $fs_format = $fs_by_lower_ext[$lower_ext][0];
           if ($row['ext'] !== $fs_format['ext'])
           {
             $formats_to_update[] = array(
@@ -679,18 +743,20 @@ SELECT *
           }
         }
 
-        foreach ($fs_by_lower_ext as $lower_ext => $fs_format)
+        foreach ($fs_by_lower_ext as $lower_ext => $spellings)
         {
-          if (!isset($db_by_lower_ext[$lower_ext]))
+          if (!isset($db_by_lower_ext[$lower_ext]) and $inventory['complete']
+              and !$inventory['ambiguous'] and !isset($fallback_lower_ext[$lower_ext])
+              and count($spellings) == 1)
           {
             $insert_formats[] = array(
               'image_id' => $image_id,
-              'ext' => $fs_format['ext'],
-              'filesize' => $fs_format['filesize'],
+              'ext' => $spellings[0]['ext'],
+              'filesize' => $spellings[0]['filesize'],
               );
             $infos[] = array(
               'path' => $path,
-              'info' => l10n('format %s added', $fs_format['ext'])
+              'info' => l10n('format %s added', $spellings[0]['ext'])
               );
           }
         }
