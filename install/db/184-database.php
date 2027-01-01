@@ -178,6 +178,22 @@ foreach ($matches[1] as $core_table)
 // interrupted (timeout on a big history table), running it again resumes
 // where it stopped.
 
+// ALTER TABLE copies every row and checks it against the SQL mode of the
+// session. Old galleries may have '0000-00-00 00:00:00' dates (in column
+// lastmodified for example), refused with NO_ZERO_DATE, which is part of the
+// default SQL mode since MySQL 5.7. These dates were already there before the
+// upgrade: we keep them as they are, and accept them during the conversion.
+// TRADITIONAL is a shortcut which would bring NO_ZERO_DATE back.
+list($sql_mode_before) = pwg_db_fetch_row(pwg_query('SELECT @@SESSION.sql_mode;'));
+$sql_mode_conversion = implode(
+  ',',
+  array_diff(
+    explode(',', $sql_mode_before),
+    array('NO_ZERO_DATE', 'NO_ZERO_IN_DATE', 'TRADITIONAL')
+  )
+);
+pwg_query('SET SESSION sql_mode = \''.$sql_mode_conversion.'\';');
+
 $converted = 0;
 $warnings = array();
 $errors = array();
@@ -313,6 +329,8 @@ foreach ($tables as $table)
     $errors[] = $name.': '.$last_error;
   }
 }
+
+pwg_query('SET SESSION sql_mode = \''.$sql_mode_before.'\';');
 
 // +-----------------------------------------------------------------------+
 // | 5. Report                                                             |
