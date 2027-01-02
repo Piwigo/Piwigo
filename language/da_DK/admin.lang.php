@@ -1509,3 +1509,6 @@ $lang['Anomalies detected'] = 'Uregelmæssigheder opdaget';
 $lang['Associate'] = 'Tilknyt';
 $lang['Associate people'] = 'Tilknyt personer';
 $lang['Associate without identifying'] = 'Tilknyt uden at identificere';
+$lang['Some database tables should use the InnoDB storage engine'] = 'Nogle databasetabeller bør bruge lagermotoren InnoDB';
+$lang['Some database tables should use the utf8mb4 character set'] = 'Nogle databasetabeller bør bruge tegnsættet utf8mb4';
+$lang['The server did not confirm the deletion. Reload the page in a few minutes: if the album is still there, delete it again to finish.'] = 'Serveren bekræftede ikke sletningen. Genindlæs siden om nogle få minutter, hvis albummet stadig er der, slet det igen for at afslutte.';
