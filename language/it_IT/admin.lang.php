@@ -1497,3 +1497,7 @@ $lang['Adjust the frame on the face'] = 'Aggiusta la cornice sul volto';
 $lang['%d ignored anomalies'] = '%d anomalie ignorate';
 $lang['%d ignored anomaly'] = '%d anomalia ignorata';
 $lang['%d people deleted'] = '%d persone cancellate';
+$lang['Some database columns have lost their AUTO_INCREMENT property'] = 'Alcune colonne del database hanno perso il proprio attributo AUTO_INCREMENT';
+$lang['Some database columns should be case and accent sensitive'] = 'Alcune colonne del database devono distinguere fra maiuscole, minuscole ed accenti';
+$lang['Some database tables should use the InnoDB storage engine'] = 'Alcune colonne del database dovrebbero usare InnoDB come motore';
+$lang['Some database tables should use the utf8mb4 character set'] = 'Alcune colonne del database dovrebbero usare il set di caratteri utf8mb4';
