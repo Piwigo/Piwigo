@@ -512,7 +512,12 @@ function add_format($source_filepath, $format_ext, $format_of)
     die('['.__FUNCTION__.'] formats are disabled');
   }
 
-  if (!in_array($format_ext, conf_get_param('format_ext', array('cr2'))))
+  // normalise the extension to lowercase, so that .CR2 and .cr2 are the
+  // same format and match $conf['format_ext'] whatever case it uses
+  $format_ext = strtolower($format_ext);
+  $authorized_format_ext = array_map('strtolower', conf_get_param('format_ext', array('cr2')));
+
+  if (!in_array($format_ext, $authorized_format_ext, true))
   {
     die('['.__FUNCTION__.'] unexpected format extension "'.$format_ext.'" (authorized extensions: '.implode(', ', conf_get_param('format_ext', array('cr2'))).')');
   }
@@ -530,6 +535,44 @@ SELECT
     die('['.__FUNCTION__.'] this photo does not exist in the database');
   }
 
+  // A format for this photo may already be registered with another
+  // spelling of the extension, for example "CR2" from a synchronization
+  // with $conf['format_ext'] holding uppercase extensions, while the
+  // uploaded file is "IMG_5993.cr2". The database collation cannot be
+  // trusted to match those two spellings, and action.php builds the
+  // download path from the stored extension, so the row and the file
+  // on disk must keep the same spelling. Look the existing format up
+  // case-insensitively in PHP and reuse its spelling for both.
+  $query = '
+SELECT
+    format_id,
+    ext
+  FROM '.IMAGE_FORMAT_TABLE.'
+  WHERE image_id = '.$format_of.'
+  ORDER BY format_id
+;';
+  $existing_formats = array();
+  foreach (query2array($query) as $row)
+  {
+    if (strtolower($row['ext']) === $format_ext)
+    {
+      $existing_formats[] = $row;
+    }
+  }
+
+  // If several rows already exist for the same extension differing
+  // only by case, update the first one and leave the others, and
+  // their files, exactly as they are. Which of them should go is a
+  // maintainer decision: on a case-insensitive filesystem the other
+  // spelling may be the very file just written, so unlinking it
+  // would delete the new format, and on a case-sensitive filesystem
+  // it may be a distinct file that must not be removed silently.
+  $existing_format = isset($existing_formats[0]) ? $existing_formats[0] : null;
+  if (null !== $existing_format)
+  {
+    $format_ext = $existing_format['ext'];
+  }
+
   $format_path = dirname($images[0]['path']).'/pwg_format/';
   $format_path.= get_filename_wo_extension(basename($images[0]['path']));
   $format_path.= '.'.$format_ext;
@@ -538,12 +581,19 @@ SELECT
 
   if (is_uploaded_file($source_filepath))
   {
-    move_uploaded_file($source_filepath, $format_path);
+    $moved = move_uploaded_file($source_filepath, $format_path);
   }
   else
   {
-    rename($source_filepath, $format_path);
+    $moved = rename($source_filepath, $format_path);
   }
+
+  // do not touch the database if the file could not be put in place
+  if (!$moved)
+  {
+    die('['.__FUNCTION__.'] could not move the format file to "'.$format_path.'"');
+  }
+
   @chmod($format_path, 0644);
 
   $file_infos = pwg_image_infos($format_path);
@@ -555,27 +605,17 @@ SELECT
   );
 
 
-  $query = '
-SELECT
-  format_id
-  FROM '.IMAGE_FORMAT_TABLE.'
-  WHERE image_id = '.$format_of.'
-  AND ext = "'.$format_ext.'"
-;';
-
-  $formats = query2array($query);
-  if($formats)
+  if (null !== $existing_format)
   {
     $set_fields = array(
       'filesize' => $file_infos['filesize'],
     );
     $where_fields = array(
-      'format_id' => $formats[0]['format_id'],
+      'format_id' => $existing_format['format_id'],
       'image_id' => $format_of,
-      'ext' => $format_ext,
     );
     single_update(IMAGE_FORMAT_TABLE, $set_fields, $where_fields);
-    $format_id = $formats[0]['format_id'];
+    $format_id = $existing_format['format_id'];
     $add_status = "update";
   }
   else

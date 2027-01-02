@@ -1936,9 +1936,12 @@ function ws_images_upload($params, $service)
     }
 
     // We must check if the extension is in the authorized list.
-    if (preg_match('/\.('.implode('|', $conf['format_ext']).')$/', $params['name'], $matches))
+    // extension check is case-insensitive: cameras write .CR2 while
+    // $conf['format_ext'] usually holds lowercase extensions. The stored
+    // extension is normalised to lowercase.
+    if (preg_match('/\.('.implode('|', $conf['format_ext']).')$/i', $params['name'], $matches))
     {
-      $format_ext = $matches[1];
+      $format_ext = strtolower($matches[1]);
     }
 
     if (empty($format_ext))
@@ -2613,7 +2616,7 @@ SELECT
   while ($row = pwg_db_fetch_assoc($result))
   {
     $format_image_id = $row['image_id'];
-    @$format_db[ $format_image_id ][] = $row['ext'];
+    @$format_db[ $format_image_id ][] = strtolower($row['ext']);
   }
 
   $result = array();
@@ -2622,7 +2625,7 @@ SELECT
   {
     $candidate_filename_wo_ext = null;
 
-    if (preg_match('/^(.*?)\.('.implode('|', $conf['format_ext']).')$/', $format_filename, $matches))
+    if (preg_match('/^(.*?)\.('.implode('|', $conf['format_ext']).')$/i', $format_filename, $matches))
     {
       $candidate_filename_wo_ext = $matches[1];
     }
@@ -2644,7 +2647,7 @@ SELECT
       $mult_form = false;
       if (isset($format_db[$img_id]))
       {
-        $format_ext = pathinfo($format_filename, PATHINFO_EXTENSION);
+        $format_ext = strtolower(pathinfo($format_filename, PATHINFO_EXTENSION));
         if (array_search($format_ext, $format_db[$img_id])!==false)
         {
           $mult_form = true;
