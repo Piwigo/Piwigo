@@ -23,3 +23,6 @@ $lang['User permissions and group permissions have been erased'] = 'Heimildum no
 $lang['You do not have access rights to run upgrade'] = 'Þú hefur ekki réttindi til að keyra uppfærslu';
 $lang['total SQL time'] = 'samtals SQL tími';
 $lang['total upgrade time'] = 'samtals uppfærslutími';
+$lang['The upgrade has not started and your database has not been changed. You can either:'] = 'Uppfærslan er ekki hafin og gagnagrunninum hefur ekki verið breytt. Þú getur annaðhvort:';
+$lang['go back to your previous version of Piwigo, by copying its files over the current ones, without deleting anything'] = 'farðu aftur í fyrri útgáfu af Piwigo með því að afrita skrár hennar yfir þær sem nú eru til staðar, án þess að eyða neinu.';
+$lang['upgrade your database server, or ask your hosting provider to do it, then reload this page'] = 'uppfærðu gagnagrunnsþjóninn þinn, eða biddu hýsingaraðilann þinn um að gera það, og sæktu aftur þessa síðu.';
