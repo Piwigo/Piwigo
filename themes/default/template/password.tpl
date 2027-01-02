@@ -54,7 +54,7 @@
 
   <p>
     <label>
-      {'Confirm Password'|@translate}
+      {if !isset($is_first_login)}{'Confirm new password'|translate}{else}{'Confirm Password'|translate}{/if}
       <br>
       <input type="password" name="passwordConf" id="passwordConf" value="">
     </label>
