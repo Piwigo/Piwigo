@@ -28,3 +28,6 @@ $lang['Only thumbnails prefix and webmaster mail address have been saved from pr
 $lang['In <i>%s</i>, before <b>?></b>, insert:'] = 'En <i>%s</i>, abans <b>?></b>, insertar:';
 $lang['As a precaution, following themes have been deactivated. You must check for themes upgrade before reactiving them:'] = 'Com a precaució, els següents tempes s\'han desactivat. Haureu de revisar les actualitzacions dels temes abans de reactivar-los:';
 $lang['Discover what\'s new in Piwigo %s'] = 'Descobriu les novetats de Piwigo %s';
+$lang['The upgrade has not started and your database has not been changed. You can either:'] = 'L\'actualització no ha començat i la base de dades no s\'ha modificat. Podeu:';
+$lang['go back to your previous version of Piwigo, by copying its files over the current ones, without deleting anything'] = 'tornar a la versió anterior de Piwigo copiant els seus fitxers sobre els fitxers actuals, sense esborrar res';
+$lang['upgrade your database server, or ask your hosting provider to do it, then reload this page'] = 'actualitzar el servidor de base de dades, o demanar al vostre proveïdor d\'allotjament que ho faci, i a continuació recarregar aquesta pàgina';
