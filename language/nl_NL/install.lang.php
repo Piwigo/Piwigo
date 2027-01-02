@@ -60,3 +60,4 @@ $lang['PHP extension enabled'] = 'PHP extensie ingeschakeld';
 $lang['Technical requirements'] = 'Technische vereisten';
 $lang['compatible'] = 'Compatibel';
 $lang['directory is writable'] = 'Map is beschrijfbaar';
+$lang['PHP extension "%s" is not loaded'] = 'PHP extensie "%s" is niet geladen';
