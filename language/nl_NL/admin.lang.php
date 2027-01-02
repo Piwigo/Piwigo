@@ -1511,3 +1511,4 @@ $lang['Anomalies detected'] = 'Afwijkingen gedetecteerd';
 $lang['Associate'] = 'Koppelen';
 $lang['Associate people'] = 'Koppel mensen';
 $lang['Associate without identifying'] = 'Koppelen zonder indentificatie';
+$lang['People merged into "%s"'] = 'Personen samenvoegen met "%s"';
