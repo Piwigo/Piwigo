@@ -486,6 +486,53 @@ SELECT id, path, representative_ext
   unset($cat);
   // management of the album thumbnail -- stops here
 
+  if (!$params['public'] and is_admin() and !empty($cats))
+  {
+    // count_categories in the user cache only counts sub-albums
+    // containing photos, which is what the gallery caption needs (empty
+    // sub-albums are not listed there). But nb_categories in this API
+    // must keep counting every sub-album an admin can open, empty ones
+    // included: the album selector only shows the expand chevron when
+    // nb_categories > 0, and the LEFT JOIN above returns empty albums
+    // for admins. So recompute it from the album tree, skipping the
+    // same forbidden albums as the main query.
+    $query = '
+SELECT id, id_uppercat
+  FROM '.CATEGORIES_TABLE.'
+  WHERE id NOT IN ('.$forbidden_categories.')
+;';
+    $children_of = array();
+    foreach (query2array($query) as $row)
+    {
+      if (!empty($row['id_uppercat']))
+      {
+        $children_of[$row['id_uppercat']][] = $row['id'];
+      }
+    }
+
+    foreach ($cats as $idx => $cat)
+    {
+      $nb_categories = 0;
+      $seen = array();
+      $stack = $children_of[$cat['id']] ?? array();
+      while (!empty($stack))
+      {
+        $child_id = array_pop($stack);
+        if (isset($seen[$child_id]))
+        {
+          continue;
+        }
+        $seen[$child_id] = true;
+        $nb_categories++;
+        foreach ($children_of[$child_id] ?? array() as $grandchild_id)
+        {
+          $stack[] = $grandchild_id;
+        }
+      }
+      $cats[$idx]['nb_categories'] = $nb_categories;
+    }
+  }
+
   if ($params['tree_output'])
   {
     return categories_flatlist_to_tree($cats);
