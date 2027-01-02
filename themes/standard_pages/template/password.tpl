@@ -91,10 +91,10 @@
     {/if}
       
     <div class="column-flex">
-      <label for="password">{if isset($is_first_login)}{'Password'|translate}{else}{'New password'|translate}{/if}</label>
+      <label for="use_new_pwd">{if isset($is_first_login)}{'Password'|translate}{else}{'New password'|translate}{/if}</label>
       <div class="row-flex input-container">
         <i class="gallery-icon-lock"></i>
-        <input type="password" class="" name="use_new_pwd" id="use_new_pwd" size="25" autofocus >
+        <input type="password" class="" name="use_new_pwd" id="use_new_pwd" size="25" autofocus data-required="true">
         <i class="gallery-icon-eye togglePassword"></i>
       </div>
       <p class="error-message"><i class="gallery-icon-attention-circled"></i> {'must not be empty'|translate}</p>
@@ -104,7 +104,7 @@
       <label for="passwordConf">{if isset($is_first_login)}{'Confirm Password'|translate}{else}{'Confirm new password'|translate}{/if}</label>
       <div class="row-flex input-container">
         <i class="gallery-icon-lock"></i>
-        <input type="password" name="passwordConf" id="passwordConf" >
+        <input type="password" name="passwordConf" id="passwordConf" data-required="true">
         <i class="gallery-icon-eye togglePassword"></i>
       </div>
       <p class="error-message"><i class="gallery-icon-attention-circled"></i> {'must not be empty'|translate}</p>
@@ -112,6 +112,9 @@
 
     <div class="column-flex">
       <input tabindex="4" type="submit" name="submit" {if !isset($is_first_login)}value="{'Confirm my new password'|@translate}"{else}value="{'Set my password'|@translate}"{/if} class="btn btn-main ">
+    {if isset($errors['password_form_error'])}
+      <p class="error-message" style="display:block;bottom:-20px;"><i class="gallery-icon-attention-circled"></i> {$errors['password_form_error']}</p>
+    {/if}
     </div>
 
   {elseif $action eq 'lost_code'}

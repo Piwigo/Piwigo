@@ -278,6 +278,12 @@ function reset_password()
 {
   global $page, $conf;
 
+  if (empty($_POST['use_new_pwd']))
+  {
+    $page['errors']['password_form_error'] = l10n('Password is missing. Please enter the password.');
+    return false;
+  }
+
   if ($_POST['use_new_pwd'] != $_POST['passwordConf'])
   {
     $page['errors']['password_form_error'] = l10n('The passwords do not match');
@@ -393,7 +399,9 @@ if (isset($_GET['key']) and !is_a_guest())
   unset($_GET['key']);
 }
 
-if (isset($_GET['key']) and !isset($_POST['submit']))
+// $page['action'] is only set if the submitted form was successfully processed.
+// If it has failed, we need the key (and the username) to display the form again
+if (isset($_GET['key']) and !isset($page['action']))
 {
   $first_login = false;
   $user_id = check_password_reset_key($_GET['key']);
@@ -403,11 +411,7 @@ if (isset($_GET['key']) and !isset($_POST['submit']))
     $page['username'] = $userdata['username'];
     $template->assign('key', $_GET['key']);
     $first_login = has_already_logged_in($user_id);
-
-    if (!isset($page['action']))
-    {
-      $page['action'] = 'reset';
-    }
+    $page['action'] = 'reset';
   }
   else
   {
@@ -432,6 +436,12 @@ if ('reset' == $page['action'])
   if ( (!isset($_GET['key']) and (is_a_guest() or is_generic())) and !isset($_SESSION['valid_reset_password_code']) )
   {
     redirect(get_gallery_home_url());
+  }
+
+  // the form is displayed again after an error, with a verification code
+  if (!isset($page['username']) and isset($_SESSION['valid_reset_password_code']))
+  {
+    $page['username'] = $_SESSION['valid_reset_password_code']['username'];
   }
 }
 
